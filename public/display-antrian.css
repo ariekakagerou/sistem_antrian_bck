@@ -1,0 +1,576 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body,
+html {
+    background: linear-gradient(135deg, #E3F2FD 0%, #F1F8E9 100%);
+    margin: 0;
+    font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+    color: #263238;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.display-wrapper {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+
+/* ============ HEADER ============ */
+
+.header {
+    width: 100%;
+    background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+    color: white;
+    padding: 2.5rem 4rem;
+    box-shadow: 0 4px 20px rgba(33, 150, 243, 0.3);
+    position: relative;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.logo-section {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.rs-logo {
+    width: 90px;
+    height: 90px;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.15));
+}
+
+.hospital-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.rs-name {
+    font-size: 3.5rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.rs-tagline {
+    font-size: 1.6rem;
+    font-weight: 400;
+    opacity: 0.95;
+    letter-spacing: 0.5px;
+}
+
+.date-time-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.8rem;
+}
+
+.date {
+    font-size: 1.5rem;
+    font-weight: 500;
+    opacity: 0.95;
+    letter-spacing: 0.5px;
+}
+
+.clock {
+    font-size: 3rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 0.8rem 2rem;
+    border-radius: 15px;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+
+/* ============ MAIN CONTENT ============ */
+
+.main-content {
+    flex: 1;
+    display: flex;
+    gap: 4rem;
+    padding: 4rem;
+    max-width: 100%;
+    width: 100%;
+    margin: 0 auto;
+}
+
+
+/* ============ CURRENT QUEUE SECTION ============ */
+
+.current-queue-section {
+    flex: 1.2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3rem;
+}
+
+.section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    background: linear-gradient(135deg, #4CAF50 0%, #45A049 100%);
+    color: white;
+    padding: 1.2rem 3rem;
+    border-radius: 50px;
+    font-size: 1.8rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+}
+
+.section-badge.secondary {
+    background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+    box-shadow: 0 4px 15px rgba(33, 150, 243, 0.3);
+}
+
+.badge-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.badge-icon svg {
+    width: 28px;
+    height: 28px;
+}
+
+.antrian-utama {
+    background: white;
+    padding: 4rem 8rem;
+    border-radius: 40px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+    animation: pulseGlow 2s ease-in-out infinite;
+}
+
+.queue-number {
+    font-size: 12rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #2196F3 0%, #4CAF50 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 0.1em;
+    text-align: center;
+    line-height: 1;
+}
+
+.loket-info {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.loket-card {
+    background: white;
+    padding: 2.5rem 4rem;
+    border-radius: 25px;
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.loket-icon {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #4CAF50 0%, #45A049 100%);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+    flex-shrink: 0;
+}
+
+.loket-icon svg {
+    width: 40px;
+    height: 40px;
+}
+
+.loket-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.loket-label {
+    font-size: 2.8rem;
+    font-weight: 700;
+    color: #263238;
+    line-height: 1.2;
+}
+
+.loket-status {
+    font-size: 1.6rem;
+    color: #4CAF50;
+    font-weight: 600;
+}
+
+
+/* ============ NEXT QUEUE SECTION ============ */
+
+.next-queue-section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.next-queue-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem;
+    height: 100%;
+}
+
+.next-queue-card {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 25px;
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    transition: all 0.3s ease;
+    border: 3px solid transparent;
+}
+
+.next-queue-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.15);
+    border-color: #2196F3;
+}
+
+.queue-icon {
+    width: 65px;
+    height: 65px;
+    background: linear-gradient(135deg, #E3F2FD 0%, #C8E6C9 100%);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #2196F3;
+    flex-shrink: 0;
+}
+
+.queue-icon svg {
+    width: 32px;
+    height: 32px;
+}
+
+.queue-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.queue-num {
+    font-size: 3rem;
+    font-weight: 800;
+    color: #2196F3;
+    letter-spacing: 0.05em;
+    line-height: 1;
+}
+
+.queue-poli {
+    font-size: 1.5rem;
+    color: #546E7A;
+    font-weight: 500;
+}
+
+
+/* ============ FOOTER ============ */
+
+.footer {
+    width: 100%;
+    background: linear-gradient(135deg, #4CAF50 0%, #45A049 100%);
+    color: white;
+    padding: 2rem 4rem;
+    box-shadow: 0 -4px 20px rgba(76, 175, 80, 0.3);
+}
+
+.footer-content {
+    max-width: 100%;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2rem;
+}
+
+.footer-text {
+    font-size: 2rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.footer-divider {
+    width: 3px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.5);
+}
+
+.footer-subtext {
+    font-size: 1.8rem;
+    font-weight: 400;
+    opacity: 0.95;
+}
+
+
+/* ============ ANIMATIONS ============ */
+
+@keyframes pulseGlow {
+    0%,
+    100% {
+        box-shadow: 0 10px 40px rgba(33, 150, 243, 0.2);
+        transform: scale(1);
+    }
+    50% {
+        box-shadow: 0 15px 50px rgba(76, 175, 80, 0.4);
+        transform: scale(1.02);
+    }
+}
+
+
+/* ============ OPTIMASI UNTUK TV BESAR (Full HD 1920x1080 dan 4K) ============ */
+
+@media (min-width: 1920px) {
+    .rs-name {
+        font-size: 4rem;
+    }
+    .rs-tagline {
+        font-size: 1.8rem;
+    }
+    .clock {
+        font-size: 3.5rem;
+        padding: 1rem 2.5rem;
+    }
+    .queue-number {
+        font-size: 14rem;
+    }
+    .section-badge {
+        font-size: 2rem;
+        padding: 1.5rem 3.5rem;
+    }
+    .loket-label {
+        font-size: 3.2rem;
+    }
+    .loket-status {
+        font-size: 1.8rem;
+    }
+    .queue-num {
+        font-size: 3.5rem;
+    }
+    .queue-poli {
+        font-size: 1.7rem;
+    }
+    .footer-text {
+        font-size: 2.2rem;
+    }
+    .footer-subtext {
+        font-size: 2rem;
+    }
+}
+
+
+/* Optimasi untuk 4K (3840x2160) */
+
+@media (min-width: 3840px) {
+    .rs-logo {
+        width: 150px;
+        height: 150px;
+    }
+    .rs-name {
+        font-size: 6rem;
+    }
+    .rs-tagline {
+        font-size: 2.5rem;
+    }
+    .clock {
+        font-size: 5rem;
+        padding: 1.5rem 3.5rem;
+    }
+    .main-content {
+        padding: 6rem;
+        gap: 6rem;
+    }
+    .queue-number {
+        font-size: 20rem;
+    }
+    .section-badge {
+        font-size: 3rem;
+        padding: 2rem 5rem;
+    }
+    .badge-icon svg {
+        width: 40px;
+        height: 40px;
+    }
+    .loket-icon {
+        width: 120px;
+        height: 120px;
+    }
+    .loket-icon svg {
+        width: 60px;
+        height: 60px;
+    }
+    .loket-label {
+        font-size: 5rem;
+    }
+    .loket-status {
+        font-size: 3rem;
+    }
+    .next-queue-grid {
+        gap: 3rem;
+    }
+    .next-queue-card {
+        padding: 4rem;
+    }
+    .queue-icon {
+        width: 100px;
+        height: 100px;
+    }
+    .queue-icon svg {
+        width: 50px;
+        height: 50px;
+    }
+    .queue-num {
+        font-size: 5rem;
+    }
+    .queue-poli {
+        font-size: 2.5rem;
+    }
+    .footer-text {
+        font-size: 3.5rem;
+    }
+    .footer-subtext {
+        font-size: 3rem;
+    }
+    .footer-divider {
+        height: 60px;
+    }
+}
+
+
+/* ============ RESPONSIVE UNTUK TABLET DAN MOBILE ============ */
+
+@media (max-width: 1400px) {
+    .main-content {
+        flex-direction: column;
+        gap: 2rem;
+    }
+    .current-queue-section {
+        flex: none;
+    }
+    .next-queue-section {
+        flex: none;
+    }
+    .queue-number {
+        font-size: 10rem;
+    }
+}
+
+@media (max-width: 768px) {
+    .header {
+        padding: 1rem 1.5rem;
+    }
+    .header-content {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    .logo-section {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .rs-logo {
+        width: 60px;
+        height: 60px;
+    }
+    .rs-name {
+        font-size: 1.8rem;
+    }
+    .rs-tagline {
+        font-size: 1rem;
+    }
+    .date-time-section {
+        align-items: center;
+    }
+    .clock {
+        font-size: 1.5rem;
+        padding: 0.5rem 1.5rem;
+    }
+    .date {
+        font-size: 0.9rem;
+    }
+    .main-content {
+        padding: 1.5rem;
+        gap: 1.5rem;
+    }
+    .queue-number {
+        font-size: 5rem;
+    }
+    .antrian-utama {
+        padding: 2rem 3rem;
+    }
+    .section-badge {
+        font-size: 1rem;
+        padding: 0.8rem 1.5rem;
+    }
+    .next-queue-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+    .loket-card {
+        padding: 1.5rem 2rem;
+    }
+    .loket-icon {
+        width: 50px;
+        height: 50px;
+    }
+    .loket-label {
+        font-size: 1.5rem;
+    }
+    .loket-status {
+        font-size: 1rem;
+    }
+    .queue-num {
+        font-size: 2rem;
+    }
+    .queue-poli {
+        font-size: 1rem;
+    }
+    .footer-content {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .footer-divider {
+        display: none;
+    }
+    .footer-text {
+        font-size: 1rem;
+    }
+    .footer-subtext {
+        font-size: 0.9rem;
+    }
+}

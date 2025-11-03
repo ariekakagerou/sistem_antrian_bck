@@ -1,0 +1,486 @@
+{
+    "info": {
+        "_postman_id": "sistem-antrian-rs-crud",
+        "name": "Sistem Antrian RS - CRUD API",
+        "description": "Collection untuk testing semua CRUD operations pada Sistem Antrian Rumah Sakit",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [{
+            "name": "Authentication",
+            "item": [{
+                    "name": "Register User",
+                    "event": [{
+                        "listen": "test",
+                        "script": {
+                            "exec": [
+                                "if (pm.response.code === 201) {",
+                                "    var jsonData = pm.response.json();",
+                                "    if (jsonData.success) {",
+                                "        pm.environment.set(\"user_email\", jsonData.data.email || \"testuser@example.com\");",
+                                "        console.log(\"✅ Register berhasil\");",
+                                "    }",
+                                "}"
+                            ],
+                            "type": "text/javascript"
+                        }
+                    }],
+                    "request": {
+                        "method": "POST",
+                        "header": [{
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email_or_whatsapp\": \"testuser_{{$randomInt}}@example.com\",\n    \"password\": \"Test123456\",\n    \"password_confirmation\": \"Test123456\",\n    \"role\": \"patient\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/register",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "register"
+                            ]
+                        },
+                        "description": "Register user baru. Rate limit: 3 requests per minute"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Login",
+                    "event": [{
+                        "listen": "test",
+                        "script": {
+                            "exec": [
+                                "if (pm.response.code === 200) {",
+                                "    var jsonData = pm.response.json();",
+                                "    if (jsonData.success) {",
+                                "        console.log(\"✅ Login berhasil\");",
+                                "    }",
+                                "}"
+                            ],
+                            "type": "text/javascript"
+                        }
+                    }],
+                    "request": {
+                        "method": "POST",
+                        "header": [{
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"email_or_whatsapp\": \"{{user_email}}\",\n    \"password\": \"Test123456\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/login",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "login"
+                            ]
+                        },
+                        "description": "Login user. Rate limit: 5 requests per minute"
+                    },
+                    "response": []
+                }
+            ],
+            "description": "Authentication endpoints"
+        },
+        {
+            "name": "Loket CRUD",
+            "item": [{
+                    "name": "CREATE - Create Loket",
+                    "event": [{
+                        "listen": "test",
+                        "script": {
+                            "exec": [
+                                "if (pm.response.code === 201) {",
+                                "    var jsonData = pm.response.json();",
+                                "    if (jsonData.success && jsonData.data.id) {",
+                                "        pm.environment.set(\"loket_id\", jsonData.data.id);",
+                                "        console.log(\"✅ Loket berhasil dibuat, ID: \" + jsonData.data.id);",
+                                "    }",
+                                "}"
+                            ],
+                            "type": "text/javascript"
+                        }
+                    }],
+                    "request": {
+                        "method": "POST",
+                        "header": [{
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nama_loket\": \"Loket Test {{$timestamp}}\",\n    \"deskripsi\": \"Deskripsi loket untuk testing\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/loket",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "loket"
+                            ]
+                        },
+                        "description": "Membuat loket baru"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "READ - Get All Loket (Index)",
+                    "request": {
+                        "method": "GET",
+                        "header": [{
+                            "key": "Accept",
+                            "value": "application/json"
+                        }],
+                        "url": {
+                            "raw": "{{base_url}}/api/loket",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "loket"
+                            ]
+                        },
+                        "description": "Mendapatkan list semua loket"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "READ - Get Single Loket (Show)",
+                    "request": {
+                        "method": "GET",
+                        "header": [{
+                            "key": "Accept",
+                            "value": "application/json"
+                        }],
+                        "url": {
+                            "raw": "{{base_url}}/api/loket/{{loket_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "loket",
+                                "{{loket_id}}"
+                            ]
+                        },
+                        "description": "Mendapatkan detail loket spesifik"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "UPDATE - Update Loket",
+                    "request": {
+                        "method": "PUT",
+                        "header": [{
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"nama_loket\": \"Loket Updated {{$timestamp}}\",\n    \"deskripsi\": \"Deskripsi updated\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/loket/{{loket_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "loket",
+                                "{{loket_id}}"
+                            ]
+                        },
+                        "description": "Update data loket"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "DELETE - Delete Loket",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [{
+                            "key": "Accept",
+                            "value": "application/json"
+                        }],
+                        "url": {
+                            "raw": "{{base_url}}/api/loket/{{loket_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "loket",
+                                "{{loket_id}}"
+                            ]
+                        },
+                        "description": "Menghapus loket"
+                    },
+                    "response": []
+                }
+            ],
+            "description": "Full CRUD operations untuk Loket"
+        },
+        {
+            "name": "Antrian CRUD",
+            "item": [{
+                    "name": "CREATE - Create Antrian",
+                    "event": [{
+                        "listen": "test",
+                        "script": {
+                            "exec": [
+                                "if (pm.response.code === 201) {",
+                                "    var jsonData = pm.response.json();",
+                                "    if (jsonData.success && jsonData.data.id) {",
+                                "        pm.environment.set(\"antrian_id\", jsonData.data.id);",
+                                "        console.log(\"✅ Antrian berhasil dibuat, ID: \" + jsonData.data.id);",
+                                "        console.log(\"Nomor Antrian: \" + jsonData.data.nomor_antrian);",
+                                "    }",
+                                "}"
+                            ],
+                            "type": "text/javascript"
+                        }
+                    }],
+                    "request": {
+                        "method": "POST",
+                        "header": [{
+                            "key": "Accept",
+                            "value": "application/json"
+                        }],
+                        "url": {
+                            "raw": "{{base_url}}/api/antrian/{{loket_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "antrian",
+                                "{{loket_id}}"
+                            ]
+                        },
+                        "description": "Membuat antrian baru untuk loket tertentu. Nomor antrian akan auto-generate."
+                    },
+                    "response": []
+                },
+                {
+                    "name": "READ - Get All Antrian (Index)",
+                    "request": {
+                        "method": "GET",
+                        "header": [{
+                            "key": "Accept",
+                            "value": "application/json"
+                        }],
+                        "url": {
+                            "raw": "{{base_url}}/api/antrian",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "antrian"
+                            ]
+                        },
+                        "description": "Mendapatkan list semua antrian dari semua loket"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "READ - Get Antrian Dipanggil",
+                    "request": {
+                        "method": "GET",
+                        "header": [{
+                            "key": "Accept",
+                            "value": "application/json"
+                        }],
+                        "url": {
+                            "raw": "{{base_url}}/api/antrian/dipanggil",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "antrian",
+                                "dipanggil"
+                            ]
+                        },
+                        "description": "Mendapatkan antrian yang sedang dipanggil"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "READ - Get Antrian Menunggu per Loket",
+                    "request": {
+                        "method": "GET",
+                        "header": [{
+                            "key": "Accept",
+                            "value": "application/json"
+                        }],
+                        "url": {
+                            "raw": "{{base_url}}/api/antrian/menunggu/{{loket_id}}",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "antrian",
+                                "menunggu",
+                                "{{loket_id}}"
+                            ]
+                        },
+                        "description": "Mendapatkan antrian menunggu berdasarkan loket"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "UPDATE - Update Status Antrian (Dipanggil)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [{
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"status\": \"dipanggil\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/antrian/{{antrian_id}}/status",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "antrian",
+                                "{{antrian_id}}",
+                                "status"
+                            ]
+                        },
+                        "description": "Update status antrian ke 'dipanggil'"
+                    },
+                    "response": []
+                },
+                {
+                    "name": "UPDATE - Update Status Antrian (Selesai)",
+                    "request": {
+                        "method": "PUT",
+                        "header": [{
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Accept",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n    \"status\": \"selesai\"\n}",
+                            "options": {
+                                "raw": {
+                                    "language": "json"
+                                }
+                            }
+                        },
+                        "url": {
+                            "raw": "{{base_url}}/api/antrian/{{antrian_id}}/status",
+                            "host": [
+                                "{{base_url}}"
+                            ],
+                            "path": [
+                                "api",
+                                "antrian",
+                                "{{antrian_id}}",
+                                "status"
+                            ]
+                        },
+                        "description": "Update status antrian ke 'selesai'"
+                    },
+                    "response": []
+                }
+            ],
+            "description": "CRUD operations untuk Antrian (Create, Read, Update)"
+        }
+    ],
+    "variable": [{
+            "key": "base_url",
+            "value": "http://localhost:8000",
+            "type": "string"
+        },
+        {
+            "key": "loket_id",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "antrian_id",
+            "value": "1",
+            "type": "string"
+        },
+        {
+            "key": "user_email",
+            "value": "",
+            "type": "string"
+        }
+    ]
+}

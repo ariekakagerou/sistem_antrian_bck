@@ -1,0 +1,255 @@
+<?php
+
+namespace App\Livewire\Petugas;
+
+use Livewire\Component;
+use App\Models\Antrian;
+use App\Models\Loket;
+use Illuminate\Support\Facades\Auth;
+
+class PetugasLoket extends Component
+{
+    public $loket = null;
+    public $antrian = [];
+    public $loketId = null;
+    public $namaPetugas = '';
+    public $searchQuery = '';
+    public $filterJenis = 'all';
+    public $filterPrioritas = 'all';
+    public $filterStatus = 'all';
+
+    // Polling untuk auto-refresh setiap 10 detik
+    protected $listeners = ['refreshData' => 'loadData'];
+
+    public function mount()
+    {
+        if (!Auth::check() || !in_array(Auth::user()->role, ['petugas', 'admin'])) {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
+        
+        $user = Auth::user();
+        if ($user->role !== 'petugas' && $user->role !== 'admin') {
+            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        }
+        
+        $this->namaPetugas = Auth::check() ? Auth::user()->fullname : 'Petugas';
+        
+        // Untuk demo, ambil loket pertama (bisa diganti dengan loket yang dipilih petugas)
+        $this->loket = Loket::first();
+        if ($this->loket) {
+            $this->loketId = $this->loket->id;
+        }
+        
+        $this->loadData();
+    }
+
+    public function loadData()
+    {
+        if (!$this->loketId) {
+            $this->antrian = [];
+            return;
+        }
+
+        $query = Antrian::where('loket_id', $this->loketId)
+            ->with('loket')
+            ->orderBy('created_at', 'desc');
+
+        // Filter status
+        if ($this->filterStatus !== 'all') {
+            $query->where('status', $this->filterStatus);
+        }
+
+        // Search
+        if ($this->searchQuery) {
+            $query->where('nomor_antrian', 'like', '%' . $this->searchQuery . '%');
+        }
+
+        $this->antrian = $query->get()->map(function($antrian) {
+            return [
+                'id' => $antrian->id,
+                'nomor' => $antrian->nomor_antrian,
+                'waktu' => $antrian->created_at->format('H:i'),
+                'status' => $antrian->status,
+                'pasien' => 'Pasien ' . $antrian->nomor_antrian, // Bisa ditambahkan user_id jika diperlukan
+                'jenis' => 'Konsultasi', // Default, bisa ditambahkan field jenis
+                'prioritas' => 'normal', // Default, bisa ditambahkan field prioritas
+                'waktu_panggil' => $antrian->waktu_panggil ? $antrian->waktu_panggil->format('H:i:s') : null,
+            ];
+        })->toArray();
+    }
+
+    public function updatedSearchQuery()
+    {
+        // Sanitize search query
+        $this->searchQuery = strip_tags(trim($this->searchQuery));
+        $this->searchQuery = substr($this->searchQuery, 0, 50); // Limit length
+        
+        $this->loadData();
+    }
+
+    public function updatedFilterJenis()
+    {
+        $this->loadData();
+    }
+
+    public function updatedFilterPrioritas()
+    {
+        $this->loadData();
+    }
+
+    public function filterStatus($status)
+    {
+        $this->filterStatus = $status;
+        $this->loadData();
+    }
+
+    public function panggil($antrianId)
+    {
+        // Authorization check
+        if (!Auth::check() || !in_array(Auth::user()->role, ['petugas', 'admin'])) {
+            abort(403, 'Unauthorized action');
+        }
+
+        $antrian = Antrian::findOrFail($antrianId);
+        
+        // Verifikasi antrian milik loket yang dikelola petugas
+        if ($antrian->loket_id !== $this->loketId) {
+            abort(403, 'Anda tidak memiliki akses ke antrian ini.');
+        }
+        
+        if ($antrian->status === 'menunggu') {
+            $antrian->panggil();
+            $this->loadData();
+            session()->flash('success', 'Antrian ' . $antrian->nomor_antrian . ' dipanggil');
+        }
+    }
+
+    public function panggilSelanjutnya()
+    {
+        $antrian = Antrian::where('loket_id', $this->loketId)
+            ->where('status', 'menunggu')
+            ->orderBy('created_at', 'asc')
+            ->first();
+
+        if ($antrian) {
+            $antrian->panggil();
+            $this->loadData();
+            session()->flash('success', 'Antrian ' . $antrian->nomor_antrian . ' dipanggil');
+        } else {
+            session()->flash('info', 'Tidak ada antrian menunggu');
+        }
+    }
+
+    public function selesai($antrianId)
+    {
+        // Authorization check
+        if (!Auth::check() || !in_array(Auth::user()->role, ['petugas', 'admin'])) {
+            abort(403, 'Unauthorized action');
+        }
+
+        $antrian = Antrian::findOrFail($antrianId);
+        
+        // Verifikasi antrian milik loket yang dikelola petugas
+        if ($antrian->loket_id !== $this->loketId) {
+            abort(403, 'Anda tidak memiliki akses ke antrian ini.');
+        }
+        
+        $antrian->selesai();
+        $this->loadData();
+        session()->flash('success', 'Antrian ' . $antrian->nomor_antrian . ' selesai');
+    }
+
+    public function panggilUlang($antrianId)
+    {
+        // Authorization check
+        if (!Auth::check() || !in_array(Auth::user()->role, ['petugas', 'admin'])) {
+            abort(403, 'Unauthorized action');
+        }
+
+        $antrian = Antrian::findOrFail($antrianId);
+        
+        // Verifikasi antrian milik loket yang dikelola petugas
+        if ($antrian->loket_id !== $this->loketId) {
+            abort(403, 'Anda tidak memiliki akses ke antrian ini.');
+        }
+        
+        if ($antrian->status === 'dipanggil') {
+            $antrian->update(['waktu_panggil' => now()]);
+            $this->loadData();
+            session()->flash('success', 'Antrian ' . $antrian->nomor_antrian . ' dipanggil ulang');
+        }
+    }
+
+    public function batalkanPanggilan($antrianId)
+    {
+        // Authorization check
+        if (!Auth::check() || !in_array(Auth::user()->role, ['petugas', 'admin'])) {
+            abort(403, 'Unauthorized action');
+        }
+
+        $antrian = Antrian::findOrFail($antrianId);
+        
+        // Verifikasi antrian milik loket yang dikelola petugas
+        if ($antrian->loket_id !== $this->loketId) {
+            abort(403, 'Anda tidak memiliki akses ke antrian ini.');
+        }
+        
+        if ($antrian->status === 'dipanggil') {
+            $antrian->update(['status' => 'menunggu', 'waktu_panggil' => null]);
+            $this->loadData();
+            session()->flash('success', 'Panggilan dibatalkan');
+        }
+    }
+
+    public function refreshAntrian()
+    {
+        $this->loadData();
+    }
+
+    public function selesaiDipanggil()
+    {
+        $antrian = Antrian::where('loket_id', $this->loketId)
+            ->where('status', 'dipanggil')
+            ->first();
+
+        if ($antrian) {
+            $antrian->selesai();
+            $this->loadData();
+            session()->flash('success', 'Antrian selesai');
+        }
+    }
+
+    public function render()
+    {
+        // Hitung statistik
+        $menunggu = Antrian::where('loket_id', $this->loketId)
+            ->where('status', 'menunggu')
+            ->count();
+
+        $dipanggil = Antrian::where('loket_id', $this->loketId)
+            ->where('status', 'dipanggil')
+            ->latest('waktu_panggil')
+            ->first();
+
+        $selesaiHariIni = Antrian::where('loket_id', $this->loketId)
+            ->where('status', 'selesai')
+            ->whereDate('updated_at', today())
+            ->count();
+
+        $loketData = [
+            'nama' => $this->loket ? $this->loket->nama_loket : 'Tidak Ada',
+            'nomor' => 'LOKET ' . ($this->loketId ?? '0'),
+            'menunggu' => $menunggu,
+            'dipanggil' => $dipanggil ? $dipanggil->nomor_antrian : '-',
+            'selesai_hari_ini' => $selesaiHariIni,
+            'rata_waktu' => '8 menit', // Bisa dihitung dari data
+            'target_harian' => 60,
+            'efisiensi' => min(100, round(($selesaiHariIni / 60) * 100)),
+        ];
+
+        return view('livewire.petugas.petugas-loket', [
+            'loket' => $loketData,
+            'dipanggilAntrian' => $dipanggil,
+        ]);
+    }
+}

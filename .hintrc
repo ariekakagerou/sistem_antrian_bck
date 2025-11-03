@@ -1,0 +1,21 @@
+{
+  "extends": [
+    "development"
+  ],
+  "hints": {
+    "compat-api/css": [
+      "default",
+      {
+        "ignore": [
+          "backdrop-filter",
+          "min-height: auto",
+          "color: #37474fcc",
+          "background-position: center",
+          "scroll-behavior",
+          "scroll-behavior: smooth",
+          "inset"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,700 @@
+/* -----------------------------------------
+   Import & Base
+------------------------------------------*/
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+* {
+    box-sizing: border-box;
+}
+
+body,
+html {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #E3F2FD 0%, #F1F8E9 100%);
+    font-family: 'Poppins', 'Inter', Arial, sans-serif;
+    color: #37474F;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+
+/* Background Pattern */
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: radial-gradient(circle at 20% 50%, rgba(79, 195, 247, 0.08) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(129, 199, 132, 0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+
+/* -----------------------------------------
+   WRAPPER
+------------------------------------------*/
+
+.pasien-app {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 1;
+}
+
+
+/* -----------------------------------------
+   HEADER
+------------------------------------------*/
+
+.pasien-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-radius: 0 0 32px 32px;
+    box-shadow: 0 4px 30px rgba(79, 195, 247, 0.15);
+    padding: 1.5rem 2rem 1.3rem 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.pasien-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #4FC3F7 0%, #81C784 100%);
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.pasien-logo {
+    width: 57px;
+    height: 57px;
+    background: transparent;
+    filter: drop-shadow(0 2px 8px rgba(79, 195, 247, 0.3));
+    transition: transform 0.3s ease;
+}
+
+.pasien-logo:hover {
+    transform: rotate(10deg) scale(1.05);
+}
+
+.nama-rs {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #4FC3F7 0%, #81C784 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1.1px;
+    margin-right: 10px;
+}
+
+.header-greet {
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: #37474F;
+    padding: 0.5rem 1rem;
+    background: rgba(79, 195, 247, 0.08);
+    border-radius: 20px;
+    border: 1px solid rgba(79, 195, 247, 0.2);
+}
+
+@media (max-width: 520px) {
+    .pasien-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 1.1rem 1rem;
+    }
+    .nama-rs {
+        font-size: 1.14rem;
+    }
+    .header-greet {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+
+/* -----------------------------------------
+   BAGIAN UTAMA
+------------------------------------------*/
+
+.pasien-main {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 2rem 0 0 0;
+}
+
+.section-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 24px;
+    background: linear-gradient(135deg, #4FC3F7 0%, #81C784 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 1.1px;
+    text-align: center;
+    position: relative;
+    padding-bottom: 12px;
+}
+
+.section-title::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 4px;
+    background: linear-gradient(90deg, #4FC3F7 0%, #81C784 100%);
+    border-radius: 2px;
+}
+
+.mt-8 {
+    margin-top: 2.1rem !important;
+}
+
+.mt-16 {
+    margin-top: 4.4rem !important;
+}
+
+.mt-24 {
+    margin-top: 6.4rem !important;
+}
+
+
+/* -----------------------------------------
+   GRID LAYANAN (KARTU)
+------------------------------------------*/
+
+.layanan-grid {
+    display: grid;
+    gap: 24px;
+    width: 90vw;
+    max-width: 680px;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    margin-bottom: 2.5rem;
+}
+
+.layanan-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-radius: 28px;
+    min-height: 160px;
+    padding: 1.5rem 0.8rem 1rem 0.8rem;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(79, 195, 247, 0.12);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 600;
+    border: 3px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.layanan-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(79, 195, 247, 0.05) 0%, rgba(129, 199, 132, 0.05) 100%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.layanan-card:hover::before {
+    opacity: 1;
+}
+
+.layanan-card:hover,
+.layanan-card:focus {
+    box-shadow: 0 8px 32px rgba(79, 195, 247, 0.25), 0 0 0 1px rgba(79, 195, 247, 0.1);
+    transform: translateY(-6px) scale(1.02);
+    border-color: rgba(79, 195, 247, 0.3);
+}
+
+.layanan-card.selected {
+    border-color: #81C784;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(129, 199, 132, 0.08) 100%);
+    box-shadow: 0 12px 40px rgba(129, 199, 132, 0.35), 0 8px 32px rgba(79, 195, 247, 0.2);
+    transform: translateY(-8px) scale(1.05);
+}
+
+.layanan-card.selected::after {
+    content: '✓';
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, #4FC3F7 0%, #81C784 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    animation: checkmark-pop 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes checkmark-pop {
+    0% {
+        transform: scale(0) rotate(-45deg);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2) rotate(5deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+.layanan-icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    transition: transform 0.3s ease;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+}
+
+.layanan-card:hover .layanan-icon {
+    transform: scale(1.15) rotate(5deg);
+}
+
+.layanan-card.selected .layanan-icon {
+    transform: scale(1.2);
+    animation: icon-bounce 0.6s ease;
+}
+
+@keyframes icon-bounce {
+    0%,
+    100% {
+        transform: scale(1.2) translateY(0);
+    }
+    50% {
+        transform: scale(1.3) translateY(-8px);
+    }
+}
+
+.layanan-label {
+    font-size: 1.1rem;
+    color: #37474F;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+}
+
+@media (max-width: 640px) {
+    .layanan-grid {
+        grid-template-columns: 1fr;
+        max-width: 96vw;
+        gap: 16px;
+    }
+    .layanan-card {
+        min-height: 120px;
+        padding: 1.2rem 0.6rem 0.9rem 0.6rem;
+    }
+    .layanan-icon {
+        font-size: 2.5rem;
+    }
+}
+
+
+/* -----------------------------------------
+   TOMBOL AMBIL NOMOR
+------------------------------------------*/
+
+.ambil-btn {
+    background: linear-gradient(135deg, #4FC3F7 0%, #81C784 100%);
+    color: #fff;
+    padding: 1.2rem 3rem;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    box-shadow: 0 8px 32px rgba(79, 195, 247, 0.35);
+    margin: 0 auto;
+    display: block;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+    letter-spacing: 1.2px;
+    position: relative;
+    overflow: hidden;
+}
+
+.ambil-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.ambil-btn:hover::before {
+    width: 300px;
+    height: 300px;
+}
+
+.ambil-btn:hover,
+.ambil-btn:focus {
+    background: linear-gradient(135deg, #2ec4f1 0%, #62bb76 100%);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 12px 48px rgba(79, 195, 247, 0.45);
+}
+
+.ambil-btn:active {
+    transform: translateY(0) scale(1.02);
+}
+
+
+/* -----------------------------------------
+   NOMOR ANTRIAN
+------------------------------------------*/
+
+.nomor-section {
+    margin: 3rem auto 2.5rem auto;
+    text-align: center;
+    max-width: 480px;
+    width: 90vw;
+}
+
+.nomor-label {
+    font-size: 1.2rem;
+    color: #4FC3F7;
+    font-weight: 600;
+    margin-bottom: 1.2em;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+}
+
+.nomor-utama {
+    font-size: 4.5rem;
+    font-weight: 800;
+    padding: 0.4em 1.2em;
+    background: rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-radius: 32px;
+    margin-bottom: 0.6em;
+    background: linear-gradient(135deg, #4FC3F7 0%, #81C784 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+    display: inline-block;
+    box-shadow: 0 8px 40px rgba(79, 195, 247, 0.3), 0 4px 16px rgba(129, 199, 132, 0.2);
+}
+
+.nomor-utama::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    background: linear-gradient(135deg, #4FC3F7 0%, #81C784 100%);
+    border-radius: 32px;
+    z-index: -1;
+    opacity: 0.1;
+    animation: pulse-glow 2s infinite alternate;
+}
+
+@keyframes pulse-glow {
+    0% {
+        opacity: 0.1;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0.3;
+        transform: scale(1.02);
+    }
+}
+
+.nomor-estimasi {
+    color: #37474fcc;
+    font-size: 1.1rem;
+    margin-top: 0.5em;
+    font-weight: 500;
+    padding: 0.6rem 1.2rem;
+    background: rgba(79, 195, 247, 0.08);
+    border-radius: 20px;
+    display: inline-block;
+    border: 1px solid rgba(79, 195, 247, 0.2);
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 10px 0 rgba(79, 195, 247, 0.3), 0 2px 8px rgba(129, 199, 132, 0.15);
+    }
+    100% {
+        box-shadow: 0 0 40px 12px rgba(129, 199, 132, 0.4), 0 4px 20px rgba(79, 195, 247, 0.4);
+    }
+}
+
+
+/* -----------------------------------------
+   RIWAYAT ANTRIAN
+------------------------------------------*/
+
+.riwayat-section {
+    margin: 3.5rem auto 1.7rem auto;
+    max-width: 800px;
+    width: 90vw;
+    background: rgba(255, 255, 255, 0.95);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-radius: 28px;
+    box-shadow: 0 4px 30px rgba(55, 71, 79, 0.08);
+    padding: 2rem 1.5rem 1.8rem 1.5rem;
+    border: 1px solid rgba(79, 195, 247, 0.1);
+}
+
+.riwayat-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #37474F;
+    margin-bottom: 1.2rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 2px solid rgba(79, 195, 247, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.riwayat-title::before {
+    content: '📋';
+    font-size: 1.4rem;
+}
+
+.riwayat-table-wrap {
+    overflow-x: auto;
+    border-radius: 16px;
+}
+
+.riwayat-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.riwayat-table th,
+.riwayat-table td {
+    text-align: center;
+    padding: 1rem 0.8rem;
+    font-size: 1.05rem;
+}
+
+.riwayat-table th {
+    background: linear-gradient(135deg, rgba(79, 195, 247, 0.12) 0%, rgba(129, 199, 132, 0.08) 100%);
+    color: #4FC3F7;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    font-size: 0.95rem;
+    border-bottom: 2px solid rgba(79, 195, 247, 0.2);
+}
+
+.riwayat-table thead tr th:first-child {
+    border-radius: 12px 0 0 0;
+}
+
+.riwayat-table thead tr th:last-child {
+    border-radius: 0 12px 0 0;
+}
+
+.riwayat-table tbody tr {
+    border-bottom: 1px solid rgba(79, 195, 247, 0.1);
+    transition: all 0.3s ease;
+}
+
+.riwayat-table tbody tr:hover {
+    background: rgba(79, 195, 247, 0.05);
+    transform: scale(1.01);
+}
+
+.riwayat-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.stat {
+    display: inline-block;
+    padding: 0.4em 1.4em;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.93rem;
+    transition: all 0.3s ease;
+}
+
+.stat-menunggu {
+    background: linear-gradient(135deg, #FFF9C4 0%, #FFF59D 100%);
+    color: #F57F17;
+    border: 2px solid #FFEB3B;
+    box-shadow: 0 2px 8px rgba(245, 127, 23, 0.2);
+}
+
+.stat-dipanggil {
+    background: linear-gradient(135deg, #C8E6C9 0%, #A5D6A7 100%);
+    color: #2E7D32;
+    border: 2px solid #81C784;
+    box-shadow: 0 2px 8px rgba(46, 125, 50, 0.2);
+    animation: blink-status 2s infinite;
+}
+
+@keyframes blink-status {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+.stat-selesai {
+    background: linear-gradient(135deg, #EEEEEE 0%, #E0E0E0 100%);
+    color: #616161;
+    border: 2px solid #BDBDBD;
+    box-shadow: 0 2px 8px rgba(97, 97, 97, 0.1);
+}
+
+@media (max-width: 700px) {
+    .riwayat-section {
+        padding: 1.5rem 0.8rem 1.3rem 0.8rem;
+        margin: 2.5rem 0 1rem 0;
+    }
+    .riwayat-title {
+        font-size: 1.1rem;
+        padding: 0 0.5rem 0.8rem 0.5rem;
+    }
+    .riwayat-table th,
+    .riwayat-table td {
+        font-size: 0.9rem;
+        padding: 0.8rem 0.4rem;
+    }
+    .stat {
+        font-size: 0.85rem;
+        padding: 0.3em 1em;
+    }
+}
+
+
+/* -----------------------------------------
+   FOOTER
+------------------------------------------*/
+
+.pasien-footer {
+    width: 100%;
+    padding: 1.2rem 1rem 1.4rem 1rem;
+    background: linear-gradient(135deg, #4FC3F7 0%, #81C784 100%);
+    text-align: center;
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    border-radius: 32px 32px 0 0;
+    box-shadow: 0 -4px 30px rgba(79, 195, 247, 0.3);
+    margin-top: 3rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.pasien-footer::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    animation: footer-shine 3s infinite;
+}
+
+@keyframes footer-shine {
+    0% {
+        left: -100%;
+    }
+    100% {
+        left: 200%;
+    }
+}
+
+.footer-text {
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    position: relative;
+    z-index: 1;
+}
+
+@media (max-width:500px) {
+    .pasien-footer {
+        font-size: 1rem;
+        border-radius: 20px 20px 0 0;
+        padding: 1rem 0.8rem;
+    }
+}
+
+
+/* -----------------------------------------
+   SCROLL ANIMATIONS
+------------------------------------------*/
+
+@media (prefers-reduced-motion: no-preference) {
+    .layanan-card {
+        animation: fade-in-up 0.6s ease backwards;
+    }
+    .layanan-card:nth-child(1) {
+        animation-delay: 0.1s;
+    }
+    .layanan-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+    .layanan-card:nth-child(3) {
+        animation-delay: 0.3s;
+    }
+    .layanan-card:nth-child(4) {
+        animation-delay: 0.4s;
+    }
+    @keyframes fade-in-up {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
