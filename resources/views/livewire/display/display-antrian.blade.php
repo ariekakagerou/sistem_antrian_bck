@@ -1,152 +1,174 @@
-<link rel="stylesheet" href="/display-antrian.css">
-
-@php
-    $isPasien = false;
-    if (auth()->check() && (auth()->user()->role === 'patient' || auth()->user()->role === 'pasien')) {
-        $isPasien = true;
-    }
-@endphp
-
-<div class="display-wrapper" wire:poll.5s="loadData">
-    {{-- Header hanya untuk pasien --}}
-    @if($isPasien)
-        <div class="header">
-            <div class="header-content">
-                <div class="logo-section">
-                    <svg class="rs-logo" viewBox="0 0 100 100" fill="none">
-                        <circle cx="50" cy="50" r="45" fill="#2196F3"/>
-                        <path d="M50 25 L50 75 M25 50 L75 50" stroke="white" stroke-width="8" stroke-linecap="round"/>
-                    </svg>
-                    <div class="hospital-info">
-                        <span class="rs-name">RS SEHAT SELALU</span>
-                        <span class="rs-tagline">Melayani Dengan Hati</span>
-                    </div>
-                </div>
-                <div class="date-time-section">
-                    <span x-data="{ date: '' }" x-init="setInterval(() =>{ let d = new Date(); date = d.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }); }, 1000)" x-text="date" class="date"></span>
-                    <span x-data="{ time: '' }" x-init="setInterval(() =>{ let d = new Date(); time = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }, 1000)" x-text="time" class="clock"></span>
-                </div>
+<div class="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 p-4 md:p-8" wire:poll.5s="loadData" x-data="{ time: new Date().toLocaleTimeString('id-ID') }" x-init="setInterval(() => time = new Date().toLocaleTimeString('id-ID'), 1000)">
+    <!-- Header -->
+    <header class="max-w-7xl mx-auto mb-8">
+        <div class="flex flex-col md:flex-row justify-between items-center">
+            <div class="text-center md:text-left mb-4 md:mb-0">
+                <h1 class="text-3xl md:text-4xl font-bold text-white">LOKET PELAYANAN</h1>
+                <p class="text-blue-300 text-lg">Rumah Sakit Sehat Selalu</p>
+            </div>
+            <div class="bg-black/30 text-white px-6 py-3 rounded-lg text-center">
+                <div class="text-3xl md:text-4xl font-mono font-bold" x-text="time"></div>
+                <div class="text-blue-300">{{ now()->translatedFormat('l, d F Y') }}</div>
             </div>
         </div>
-    @endif
+    </header>
+
     <!-- Main Content -->
-    <div class="main-content">
-        <!-- Current Queue Section -->
-        <div class="current-queue-section">
-            <div class="section-badge">
-                <span class="badge-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="currentColor"/>
-                    </svg>
-                </span>
-                Nomor Antrian Saat Ini
-            </div>
-            <div class="antrian-utama" id="mainAntrian">
-                <div class="queue-number">
+    <main class="max-w-7xl mx-auto">
+        <!-- Current Queue -->
+        <div class="bg-gradient-to-r from-blue-600 to-blue-800 rounded-2xl shadow-xl overflow-hidden mb-8">
+            <div class="p-6 text-center">
+                <h2 class="text-2xl font-bold text-white mb-2">SEDANG DILAYANI</h2>
+                <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 mb-4">
                     @if($currentAntrian)
-                        {{ $currentAntrian->nomor_antrian }}
+                        <div class="text-8xl md:text-9xl font-bold text-white" style="text-shadow: 0 0 20px rgba(255,255,255,0.5);">
+                            {{ $currentAntrian->nomor_antrian }}
+                        </div>
+                        <div class="text-2xl text-blue-100 mt-4">
+                            {{ $currentAntrian->nama_pasien ?? 'Nama Pasien' }}
+                        </div>
+                        <div class="text-xl text-blue-200">
+                            {{ $loketInfo->nama_loket ?? 'Loket' }}
+                        </div>
                     @else
-                        -
+                        <div class="text-4xl text-white/70 py-8">Tidak ada antrian aktif</div>
                     @endif
                 </div>
             </div>
-            <div class="loket-info">
-                @if($loketInfo)
-                <div class="loket-card">
-                    <div class="loket-icon">
-                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
-                            <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z" fill="currentColor"/>
-                        </svg>
+        </div>
+
+        <!-- Next Queues -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Current Queue Card -->
+        <div class="lg:col-span-2 bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4">
+                <h2 class="text-xl font-bold text-white flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                    </svg>
+                    ANTRIAN SAAT INI
+                </h2>
+            </div>
+            <div class="p-6 md:p-8 text-center">
+                @if($currentAntrian)
+                    <div class="mb-6">
+                        <div class="text-7xl md:text-9xl font-bold text-blue-600 leading-none" id="currentQueueNumber">
+                            {{ $currentAntrian->nomor_antrian }}
+                        </div>
+                        <div class="mt-4 text-2xl font-semibold text-gray-700">
+                            {{ $currentAntrian->nama_pasien ?? 'Nama Pasien' }}
+                        </div>
                     </div>
-                    <div class="loket-details">
-                        <span class="loket-label">{{ $loketInfo->nama_loket }}</span>
-                        <span class="loket-status">
-                            @if($currentAntrian && $currentAntrian->status === 'dipanggil')
-                                Sedang Dilayani
-                            @else
-                                Menunggu
-                            @endif
-                        </span>
+                    
+                    <div class="bg-blue-50 rounded-xl p-4 inline-flex items-center justify-center space-x-3">
+                        <div class="bg-blue-100 p-3 rounded-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5" />
+                            </svg>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-sm text-gray-500">Loket</p>
+                            <p class="text-lg font-semibold text-gray-800">{{ $loketInfo->nama_loket ?? '-' }}</p>
+                        </div>
                     </div>
-                </div>
+                @else
+                    <div class="py-12">
+                        <div class="text-gray-400 mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-medium text-gray-700">Tidak ada antrian aktif</h3>
+                        <p class="mt-1 text-gray-500">Silakan menunggu antrian berikutnya</p>
+                    </div>
                 @endif
             </div>
         </div>
 
-        <!-- Next Queue Section -->
-        <div class="next-queue-section">
-            <div class="section-badge secondary">
-                <span class="badge-icon">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                        <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z" fill="currentColor"/>
+        <!-- Next Queue Card -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="bg-gradient-to-r from-green-600 to-emerald-600 px-6 py-4">
+                <h2 class="text-xl font-bold text-white flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
                     </svg>
-                </span>
-                Antrian Berikutnya
+                    ANTRIAN BERIKUTNYA
+                </h2>
             </div>
-            <div class="next-queue-grid">
-                @forelse($nextAntrians as $antrian)
-                <div class="next-queue-card">
-                    <div class="queue-icon">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
-                            <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-                        </svg>
+            <div class="p-4">
+                @if(count($nextAntrians) > 0)
+                    <div class="space-y-3">
+                        @foreach($nextAntrians as $antrian)
+                            <div class="bg-gray-50 rounded-lg p-4 flex items-center space-x-4 hover:bg-blue-50 transition-colors">
+                                <div class="bg-blue-100 text-blue-600 p-3 rounded-lg">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="text-xl font-bold text-gray-800">{{ $antrian->nomor_antrian }}</div>
+                                    <div class="text-sm text-gray-500">{{ $antrian->loket->nama_loket ?? 'Layanan Umum' }}</div>
+                                </div>
+                                <div class="text-right">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        {{ $antrian->status === 'dipanggil' ? 'Dipanggil' : 'Menunggu' }}
+                                    </span>
+                                </div>
+                            </div>
+                        @endforeach
                     </div>
-                    <div class="queue-info">
-                        <span class="queue-num">{{ $antrian->nomor_antrian }}</span>
-                        <span class="queue-poli">{{ $antrian->loket->nama_loket ?? '-' }}</span>
+                @else
+                    <div class="text-center py-8">
+                        <div class="text-gray-400 mb-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                        </div>
+                        <p class="text-gray-500">Tidak ada antrian berikutnya</p>
                     </div>
-                </div>
-                @empty
-                <div class="next-queue-card">
-                    <div class="queue-info">
-                        <span class="queue-num">-</span>
-                        <span class="queue-poli">Tidak ada antrian</span>
-                    </div>
-                </div>
-                @endforelse
+                @endif
             </div>
         </div>
-    </div>
+    </main>
 
     <!-- Footer -->
-    <div class="footer">
-        <div class="footer-content">
-            <div class="footer-text">Terima kasih atas kesabaran Anda</div>
-            <div class="footer-divider"></div>
-            <div class="footer-subtext">Semoga lekas sembuh dan sehat selalu</div>
+    <footer class="mt-12 max-w-7xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+        <div class="px-6 py-4 bg-gray-50">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                <div class="text-center md:text-left mb-4 md:mb-0">
+                    <p class="text-gray-600">
+                        <span class="hidden md:inline">•</span> Mohon menunggu nomor antrian Anda dipanggil
+                    </p>
+                </div>
+                <div class="flex items-center justify-center space-x-6">
+                    <div class="flex items-center text-gray-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Buka Setiap Hari 08:00 - 20:00 WIB</span>
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
+    </footer>
 </div>
 
-<!-- Script untuk jam digital -->
+@push('scripts')
 <script>
-window.addEventListener('DOMContentLoaded', () => {
-    function updateDateTime() {
-        const clockEl = document.querySelector('.clock');
-        const dateEl = document.querySelector('.date');
-        
-        if(clockEl) {
-            const d = new Date();
-            clockEl.innerText = d.toLocaleTimeString('id-ID', { 
-                hour: '2-digit', 
-                minute: '2-digit', 
-                second: '2-digit' 
-            });
+    // Animation for queue number
+    document.addEventListener('livewire:load', function() {
+        const queueNumber = document.getElementById('currentQueueNumber');
+        if (queueNumber) {
+            queueNumber.classList.add('animate-pulse');
+            setTimeout(() => {
+                queueNumber.classList.remove('animate-pulse');
+            }, 2000);
         }
-        
-        if(dateEl) {
-            const d = new Date();
-            dateEl.innerText = d.toLocaleDateString('id-ID', { 
-                weekday: 'long', 
-                year: 'numeric', 
-                month: 'long', 
-                day: 'numeric' 
-            });
-        }
-    }
-    
-    setInterval(updateDateTime, 1000);
-    updateDateTime();
-});
+    });
+
+    // Auto refresh every 30 seconds
+    setInterval(() => {
+        Livewire.emit('refreshData');
+    }, 30000);
 </script>
+@endpush

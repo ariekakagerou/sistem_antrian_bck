@@ -49,4 +49,16 @@ class Loket extends Model
         // Bentuk hasil akhir misal "P003"
         return $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
     }
+
+    /**
+     * Mendapatkan antrian aktif untuk loket ini
+     */
+    public function getAntrianAktif()
+    {
+        return $this->antrians()
+            ->where('status', 'dipanggil')
+            ->whereDate('waktu_panggil', now()->toDateString())
+            ->orderBy('waktu_panggil', 'desc')
+            ->first();
+    }
 }

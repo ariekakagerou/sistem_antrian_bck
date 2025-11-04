@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Antrian extends Model
 {
@@ -14,9 +15,12 @@ class Antrian extends Model
 
     // Kolom yang bisa diisi lewat create() atau update()
     protected $fillable = [
+        'user_id',
+        'layanan_id',
         'loket_id',
         'nomor_antrian',
         'status',
+        'tanggal',
         'waktu_panggil',
     ];
 
@@ -26,42 +30,67 @@ class Antrian extends Model
     // Cast untuk type safety
     protected $casts = [
         'waktu_panggil' => 'datetime',
+        'tanggal' => 'date',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
 
     /**
-     * Relasi: Setiap Antrian milik satu Loket
+     * Relasi ke model User
      */
-    public function loket()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(Loket::class, 'loket_id');
+        return $this->belongsTo(User::class);
     }
 
     /**
-     * Scope untuk memfilter antrian berdasarkan status
-     * Contoh penggunaan:
-     *    Antrian::status('menunggu')->get();
+     * Relasi ke model Layanan
      */
-    public function scopeStatus($query, $status)
+    public function layanan(): BelongsTo
     {
-        return $query->where('status', $status);
+        return $this->belongsTo(Layanan::class);
+    }
+
+    /**
+     * Relasi ke model Loket
+     */
+    public function loket(): BelongsTo
+    {
+        return $this->belongsTo(Loket::class);
     }
 
     /**
      * Scope untuk antrian aktif (menunggu atau dipanggil)
      */
-    public function scopeAktif($query)
+    public function scopeAntrianAktif($query)
     {
         return $query->whereIn('status', ['menunggu', 'dipanggil']);
     }
 
     /**
+     * Scope untuk antrian hari ini
+     */
+    public function scopeHariIni($query)
+    {
+        return $query->whereDate('created_at', today());
+    }
+
+    /**
+     * Scope untuk memfilter antrian berdasarkan status
+     * Contoh penggunaan: Antrian::status('menunggu')->get();
+     */
+    public function scopeStatus($query, string $status)
+    {
+        return $query->where('status', $status);
+    }
+
+    /**
      * Ubah status antrian menjadi dipanggil
+     * 
+     * @throws \Exception Jika status tidak valid
      */
     public function panggil()
     {
-        // Validasi status sebelum update
         if ($this->status !== 'menunggu') {
             throw new \Exception('Hanya antrian dengan status menunggu yang dapat dipanggil');
         }
@@ -74,16 +103,15 @@ class Antrian extends Model
 
     /**
      * Ubah status antrian menjadi selesai
+     * 
+     * @throws \Exception Jika status tidak valid
      */
-    public function selesai()
+    public function selesai(): void
     {
-        // Validasi status sebelum update
         if (!in_array($this->status, ['menunggu', 'dipanggil'])) {
             throw new \Exception('Antrian harus dalam status menunggu atau dipanggil untuk diselesaikan');
         }
         
-        $this->update([
-            'status' => 'selesai',
-        ]);
+        $this->update(['status' => 'selesai']);
     }
 }

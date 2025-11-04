@@ -423,41 +423,107 @@
     @stack('styles')
 </head>
 <body>
-    <!-- Header / Navbar -->
+    <!-- Modern Header / Navbar -->
     <header class="site-header">
-        <nav class="nav-container">
-            <a href="{{ url('/') }}" class="nav-brand">
-                <i class="fas fa-hospital-alt" style="color: #2ecc71; margin-right: 0.5rem;"></i>
-                RS Sehat Sentosa
-            </a>
-            
-            <!-- Desktop Menu -->
-            <div class="nav-menu">
-                <a href="{{ url('/') }}" class="nav-link {{ Request::is('/') ? 'active' : '' }}">Beranda</a>
-                <a href="{{ url('/tentang-kami') }}" class="nav-link {{ Request::is('tentang-kami') ? 'active' : '' }}">Tentang Kami</a>
-                <a href="{{ url('/pelayanan') }}" class="nav-link {{ Request::is('pelayanan') ? 'active' : '' }}">Pelayanan</a>
-                <a href="{{ url('/jadwal-dokter') }}" class="nav-link {{ Request::is('jadwal-dokter') ? 'active' : '' }}">Jadwal Dokter</a>
+        <div class="header-container">
+            <div class="logo-container">
+                <a href="{{ url('/') }}" class="logo">
+                    <i class="fas fa-hospital-alt logo-icon"></i>
+                    <span class="logo-text">RS Sehat Sentosa</span>
+                </a>
             </div>
             
-            <div class="nav-actions">
-                <a href="{{ url('/login') }}" class="btn-nav btn-login">
-                    <i class="fas fa-sign-in-alt"></i>
-                    Login
-                </a>
-                <a href="{{ url('/register') }}" class="btn-nav btn-register">
-                    <i class="fas fa-user-plus"></i>
-                    Daftar
-                </a>
-                
-                <!-- Mobile Menu Toggle -->
-                <button class="mobile-menu-toggle" id="mobileMenuToggle">
-                    <i class="fas fa-bars"></i>
-                </button>
+            <nav class="main-nav">
+                <ul class="nav-links">
+                    <li class="nav-item {{ request()->is('/') ? 'active' : '' }}">
+                        <a href="{{ route('home') }}" class="nav-link">
+                            <i class="fas fa-home"></i>
+                            <span>Beranda</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {{ request()->is('tentang-kami') ? 'active' : '' }}">
+                        <a href="{{ route('tentangkami') }}" class="nav-link">
+                            <i class="fas fa-info-circle"></i>
+                            <span>Tentang Kami</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {{ request()->is('pelayanan') ? 'active' : '' }}">
+                        <a href="{{ route('pelayanan') }}" class="nav-link">
+                            <i class="fas fa-stethoscope"></i>
+                            <span>Pelayanan</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {{ request()->is('jadwal-dokter') ? 'active' : '' }}">
+                        <a href="{{ route('jadwaldokter') }}" class="nav-link">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Jadwal Dokter</span>
+                        </a>
+                    </li>
+                    <li class="nav-item {{ request()->is('informasi-antrian') ? 'active' : '' }}">
+                        <a href="{{ route('informasiantrian') }}" class="nav-link">
+                            <i class="fas fa-clipboard-list"></i>
+                            <span>Informasi Antrian</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            @auth
+                <!-- User Profile Dropdown -->
+                <div class="user-profile">
+                    <div class="dropdown user-dropdown">
+                        <button class="user-btn" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="user-avatar">
+                                <i class="fas fa-user-circle"></i>
+                            </div>
+                            <span class="user-name">{{ auth()->user()->name }}</span>
+                            <i class="fas fa-chevron-down dropdown-arrow"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                            <li>
+                                <a class="dropdown-item" href="#">
+                                    <i class="fas fa-user-cog me-2"></i>Akun Saya
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ route('pasien.index') }}">
+                                    <i class="fas fa-calendar-check me-2"></i>Janji Saya
+                                </a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="fas fa-sign-out-alt me-2"></i>Keluar
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                    @else
+                        <!-- Login/Register Buttons -->
+                        <div class="auth-buttons">
+                            <a href="{{ route('login') }}" class="btn btn-login">
+                                <i class="fas fa-sign-in-alt me-1"></i> Masuk
+                            </a>
+                            <a href="{{ route('register') }}" class="btn btn-register">
+                                <i class="fas fa-user-plus me-1"></i> Daftar
+                            </a>
+                        </div>
+                    @endauth
+                </div>
             </div>
-        </nav>
-        
-        <!-- Mobile Menu -->
-        <div class="mobile-menu" id="mobileMenu">
+        </div>
+    </header>
+    
+    <!-- Mobile Menu Toggle (for small screens) -->
+    <button class="mobile-menu-toggle d-lg-none" id="mobileMenuToggle">
+        <i class="fas fa-bars"></i>
+    </button>
+    
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobileMenu">
             <div class="mobile-nav-links">
                 <a href="{{ url('/') }}" class="mobile-nav-link">
                     <i class="fas fa-home"></i> Beranda
@@ -1229,5 +1295,53 @@
     </script>
     
     @stack('scripts')
+    
+    <script>
+        // Header scroll effect
+        const header = document.querySelector('.site-header');
+        let lastScroll = 0;
+
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            
+            if (currentScroll <= 0) {
+                header.classList.remove('scrolled');
+                return;
+            }
+            
+            if (currentScroll > 100) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+            
+            lastScroll = currentScroll;
+        });
+
+        // Mobile menu toggle
+        const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+        const mobileMenu = document.querySelector('.mobile-menu');
+        
+        if (mobileMenuToggle && mobileMenu) {
+            mobileMenuToggle.addEventListener('click', () => {
+                mobileMenu.classList.toggle('active');
+                mobileMenuToggle.classList.toggle('active');
+            });
+        }
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', (e) => {
+            if (mobileMenu && mobileMenuToggle && !mobileMenu.contains(e.target) && !mobileMenuToggle.contains(e.target)) {
+                mobileMenu.classList.remove('active');
+                mobileMenuToggle.classList.remove('active');
+            }
+        });
+
+        // Initialize tooltips
+        const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+        tooltipTriggerList.map(function (tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    </script>
 </body>
 </html>

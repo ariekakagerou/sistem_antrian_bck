@@ -1,0 +1,400 @@
+{
+  "info": {
+    "_postman_id": "sistem-antrian-rs-collection",
+    "name": "Sistem Antrian RS",
+    "description": "Collection untuk testing API Sistem Antrian RS",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"John Doe\",\n    \"email\": \"john.doe@example.com\",\n    \"password\": \"password123\",\n    \"password_confirmation\": \"password123\",\n    \"role\": \"petugas\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "register"]
+            },
+            "description": "Mendaftarkan user baru"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"john.doe@example.com\",\n    \"password\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "login"]
+            },
+            "description": "Login untuk mendapatkan token akses"
+          }
+        },
+        {
+          "name": "Get User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/user",
+              "host": ["{{base_url}}"],
+              "path": ["api", "user"]
+            },
+            "description": "Mendapatkan profil user yang sedang login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Loket",
+      "item": [
+        {
+          "name": "Get All Loket",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/loket",
+              "host": ["{{base_url}}"],
+              "path": ["api", "loket"]
+            },
+            "description": "Mendapatkan daftar semua loket"
+          }
+        },
+        {
+          "name": "Create Loket",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nama_loket\": \"Loket 1\",\n    \"keterangan\": "Loket Pendaftaran Umum",
+    \"status\": "aktif"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/loket",
+              "host": ["{{base_url}}"],
+              "path": ["api", "loket"]
+            },
+            "description": "Membuat loket baru"
+          }
+        },
+        {
+          "name": "Get Detail Loket",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/loket/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "loket", "1"]
+            },
+            "description": "Mendapatkan detail loket berdasarkan ID"
+          }
+        },
+        {
+          "name": "Update Loket",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nama_loket\": \"Loket 1 - Updated\",\n    \"keterangan\": "Loket Pendaftaran Umum (Updated)",
+    \"status\": "tidak_aktif"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/loket/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "loket", "1"]
+            },
+            "description": "Memperbarui data loket"
+          }
+        },
+        {
+          "name": "Delete Loket",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/loket/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "loket", "1"]
+            },
+            "description": "Menghapus loket"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Antrian",
+      "item": [
+        {
+          "name": "Get All Antrian",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/antrian",
+              "host": ["{{base_url}}"],
+              "path": ["api", "antrian"]
+            },
+            "description": "Mendapatkan daftar semua antrian"
+          }
+        },
+        {
+          "name": "Create Antrian",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nama_pasien\": \"Budi Santoso\",\n    \"nomor_telepon\": "081234567890",
+    \"alamat\": "Jl. Contoh No. 123",
+    \"jenis_kelamin\": "L"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/antrian/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "antrian", "1"],
+              "description": "1 adalah ID loket"
+            },
+            "description": "Membuat antrian baru untuk loket tertentu"
+          }
+        },
+        {
+          "name": "Get Antrian Dipanggil",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/antrian/dipanggil",
+              "host": ["{{base_url}}"],
+              "path": ["api", "antrian", "dipanggil"]
+            },
+            "description": "Mendapatkan daftar antrian yang sudah dipanggil"
+          }
+        },
+        {
+          "name": "Get Antrian Menunggu",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/antrian/menunggu/1",
+              "host": ["{{base_url}}"],
+              "path": ["api", "antrian", "menunggu", "1"],
+              "description": "1 adalah ID loket"
+            },
+            "description": "Mendapatkan daftar antrian yang masih menunggu untuk loket tertentu"
+          }
+        },
+        {
+          "name": "Update Status Antrian",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"status\": \"diproses\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/antrian/1/status",
+              "host": ["{{base_url}}"],
+              "path": ["api", "antrian", "1", "status"],
+              "description": "1 adalah ID antrian"
+            },
+            "description": "Memperbarui status antrian (menunggu/diproses/selesai/dibatalkan)"
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

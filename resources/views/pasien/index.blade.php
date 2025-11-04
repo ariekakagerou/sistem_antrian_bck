@@ -1,5 +1,5 @@
-@extends('layouts.blank')
-@section('title', 'Portal Pasien')
+@extends('layouts.app')
+
 @section('content')
-    <livewire:pasien.halaman-pasien />
+    @livewire('pasien.halaman-pasien')
 @endsection

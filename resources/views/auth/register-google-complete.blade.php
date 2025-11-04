@@ -3,347 +3,186 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lengkapi Data Akun - Sistem Antrian RS</title>
+    <title>Lengkapi Pendaftaran - Sistem Antrian RS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="{{ asset('css/auth-clean.css') }}" rel="stylesheet">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #0891b2 0%, #059669 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+        .google-account-info {
+            text-align: center;
+            margin-bottom: 30px;
             padding: 20px;
+            background: #f8fafc;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
         }
-        .container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-            overflow: hidden;
-            max-width: 1000px;
-            width: 100%;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            animation: slideUp 0.6s ease-out;
-        }
-        @keyframes slideUp {
-            from {
-                opacity: 0;
-                transform: translateY(30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        .left-panel {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            padding: 60px 40px;
-            color: white;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            position: relative;
-            overflow: hidden;
-        }
-        .left-panel::before {
-            content: '';
-            position: absolute;
-            width: 320px;
-            height: 320px;
-            background: rgba(255,255,255,0.09);
-            border-radius: 50%;
-            top: -100px;
-            right: -100px;
-        }
-        .left-panel::after {
-            content: '';
-            position: absolute;
-            width: 180px;
-            height: 180px;
-            background: rgba(255,255,255,0.13);
-            border-radius: 50%;
-            bottom: -60px;
-            left: -60px;
-        }
-        .left-panel > * {
-            position: relative;
-            z-index: 1;
-        }
-        .logo {
+        .user-avatar {
             width: 80px;
             height: 80px;
-            background: white;
             border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 30px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        }
-        .logo svg {
-            width: 50px;
-            height: 50px;
-            fill: #2e7d32;
-        }
-        .left-panel h1 {
-            font-size: 32px;
-            margin-bottom: 15px;
-            font-weight: 700;
-        }
-        .left-panel p {
-            font-size: 16px;
-            line-height: 1.6;
-            opacity: 0.95;
-            margin-bottom: 30px;
-        }
-        .features {
-            list-style: none;
-        }
-        .features li {
-            padding: 12px 0;
-            display: flex;
-            align-items: center;
-            font-size: 15px;
-        }
-        .features li::before {
-            content: "✓";
-            background: rgba(255, 255, 255, 0.3);
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 12px;
-            font-weight: bold;
-        }
-        .right-panel {
-            padding: 60px 40px;
-        }
-        .form-header {
-            margin-bottom: 35px;
-        }
-        .form-header h2 {
-            color: #2e7d32;
-            font-size: 28px;
-            margin-bottom: 8px;
-        }
-        .form-header p {
-            color: #666;
-            font-size: 14px;
-        }
-        .form-group {
-            margin-bottom: 25px;
-        }
-        label {
+            margin: 0 auto 15px;
             display: block;
-            color: #333;
-            font-weight: 600;
-            margin-bottom: 8px;
+            object-fit: cover;
+            border: 3px solid #fff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .google-account-info h3 {
+            margin: 10px 0 5px;
+            color: #1e293b;
+            font-size: 18px;
+        }
+        .google-account-info p {
+            color: #64748b;
             font-size: 14px;
+            background: #e2e8f0;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 5px;
         }
-        input, select {
-            width: 100%;
-            padding: 14px 18px;
-            border: 2px solid #e0e0e0;
-            border-radius: 10px;
-            font-size: 15px;
-            transition: all 0.3s ease;
-            background: #fafafa;
-        }
-        input:focus, select:focus {
-            outline: none;
-            border-color: #1976d2;
-            background: white;
-            box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.1);
-        }
-        input[readonly] {
-            color: #666;
-            background: #efefef!important;
-            font-weight: 600;
-        }
-        .role-toggle-group {
-            gap: 0;
-            margin-bottom: 11px;
-            width: 100%;
-            max-width: 370px;
-            margin-left: auto;
-            margin-right: auto;
-            display: flex;
-            justify-content: center;
-        }
-        .role-toggle-btn {
-            flex: 1;
-            background: #f3f4f6;
-            color: #0891b2;
-            border: 2px solid #0891b2;
-            border-right: none;
-            padding: 13px 0;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            outline: none;
-            box-shadow: none;
-            border-radius: 13px 0 0 13px;
-            transition: background 0.22s, color 0.18s, box-shadow .18s, border-color 0.22s;
-        }
-        .role-toggle-btn:last-child {
-            border-radius: 0 13px 13px 0;
-            border-right: 2px solid #0891b2;
-        }
-        .role-toggle-btn.active {
-            color: #fff;
-            box-shadow: 0 4px 18px 0 rgba(8, 145, 178, 0.10);
-            border-width: 2px;
-            z-index: 2;
-        }
-        .role-toggle-btn.active#btnPasien {
-            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
-            border-color: #10b981;
-            color: #fff;
-        }
-        .role-toggle-btn.active#btnPetugas {
-            background: linear-gradient(135deg, #f2994a 0%, #8e44ad 100%);
-            border-color: #8e44ad;
-            color: #fff;
-        }
-        .role-toggle-btn:not(.active):hover {
-            background: #e0f2fe;
-        }
-        .role-toggle-btn:first-child:not(.active) {
-            border-radius: 13px 0 0 13px;
-        }
-        .role-toggle-btn:last-child:not(.active) {
-            border-radius: 0 13px 13px 0;
-        }
-        @media (max-width: 768px) {
-            .container {
-                grid-template-columns: 1fr;
-            }
-            .left-panel {
-                padding: 40px 30px;
-            }
-            .right-panel {
-                padding: 40px 30px;
-            }
-            .left-panel h1 {
-                font-size: 26px;
-            }
-            .features {display:none}
-        }
-        @media (max-width: 480px) {
-            .role-toggle-group {flex-direction: column;max-width:none;}
-            .role-toggle-btn, .role-toggle-btn:last-child {
-                border-radius: 13px !important;
-                margin-bottom: 9px;}
-            .role-toggle-btn:last-child {margin-bottom:0;}
-        }
-        .btn-register {
-            width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            margin-top: 8px;
-            box-shadow: 0 4px 15px rgba(8, 145, 178, 0.2);
-        }
-        .btn-register:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(8, 145, 178, 0.25);
-        }
-        .btn-register:active {
-            transform: translateY(0);
+        .form-note {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 5px;
+            display: block;
         }
     </style>
 </head>
 <body>
-<div class="container">
-    <div class="left-panel">
-        <div class="logo">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                <path d="M19 3H5c-1.1 0-1.99.9-1.99 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 11h-4v4h-4v-4H6v-4h4V6h4v4h4v4z"/>
-            </svg>
+    <div class="auth-container">
+        <div class="auth-left-panel">
+            <div class="auth-logo">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M19 3H5c-1.1 0-1.99.9-1.99 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 11h-4v4h-4v-4H6v-4h4V6h4v4h4v4z" fill="currentColor"/>
+                </svg>
+            </div>
+            <h1>Lengkapi Pendaftaran</h1>
+            <p>Lengkapi data diri Anda untuk menyelesaikan pendaftaran dengan akun Google.</p>
+            
+            <ul class="auth-features">
+                <li>Daftar lebih cepat tanpa mengingat password</li>
+                <li>Akses penuh ke semua fitur</li>
+                <li>Keamanan terjamin dengan verifikasi Google</li>
+            </ul>
         </div>
-        <h1>Selamat Datang</h1>
-        <p>Lengkapi data tambahan agar bisa menggunakan sistem antrian rumah sakit yang modern dan efisien</p>
-        <ul class="features">
-            <li>Registrasi mudah dan cepat</li>
-            <li>Kelola antrian secara digital</li>
-            <li>Notifikasi real-time</li>
-            <li>Hemat waktu tunggu</li>
-        </ul>
-    </div>
-    <div class="right-panel">
-        <div class="form-header">
-            <h2>Lengkapi Data Akun</h2>
-            <p>Email dari Google bersifat tetap dan tidak bisa diubah.</p>
+
+        <div class="auth-right-panel">
+            <div class="auth-form-header">
+                <h2>Lengkapi Data Diri</h2>
+                <p>Lengkapi informasi berikut untuk menyelesaikan pendaftaran</p>
+            </div>
+
+            @if(session('google_register'))
+                <div class="google-account-info">
+                    <img src="{{ session('google_register.avatar') ?? 'https://ui-avatars.com/api/?name=' . urlencode(session('google_register.name')) . '&background=0891b2&color=fff' }}" 
+                         alt="Profile" 
+                         class="user-avatar">
+                    <h3>{{ session('google_register.name') }}</h3>
+                    <p>{{ session('google_register.email') }}</p>
+                </div>
+
+                <form method="POST" action="{{ route('register.google.complete') }}" class="auth-form">
+                    @csrf
+                    <input type="hidden" name="email" value="{{ session('google_register.email') }}">
+                    <input type="hidden" name="google_id" value="{{ session('google_register.google_id') }}">
+                    <input type="hidden" name="name" value="{{ session('google_register.name') }}">
+
+                    <div class="auth-form-group">
+                        <label for="fullname">Nama Lengkap <span class="text-red-500">*</span></label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fas fa-user"></i></span>
+                            <input id="fullname" 
+                                   type="text" 
+                                   class="auth-form-control @error('fullname') is-invalid @enderror" 
+                                   name="fullname" 
+                                   value="{{ old('fullname', session('google_register.name') ?? '') }}" 
+                                   required 
+                                   autocomplete="name" 
+                                   autofocus
+                                   placeholder="Masukkan nama lengkap">
+                        </div>
+                        <span class="form-note">Gunakan nama asli sesuai KTP</span>
+                        @error('fullname')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                        @enderror
+                    </div>
+
+                    <div class="auth-form-group">
+                        <label for="nomor_hp">Nomor WhatsApp <span class="text-red-500">*</span></label>
+                        <div class="input-group">
+                            <span class="input-icon"><i class="fab fa-whatsapp"></i></span>
+                            <input id="nomor_hp" 
+                                   type="tel" 
+                                   class="auth-form-control @error('nomor_hp') is-invalid @enderror" 
+                                   name="nomor_hp" 
+                                   value="{{ old('nomor_hp') }}" 
+                                   required
+                                   pattern="[0-9]{10,15}"
+                                   title="Masukkan 10-15 digit nomor HP"
+                                   placeholder="Contoh: 6281234567890">
+                        </div>
+                        <span class="form-note">Gunakan format 62 (contoh: 6281234567890), 10-15 digit angka</span>
+                        @error('nomor_hp')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                        @enderror
+                    </div>
+
+                    <div class="auth-form-group">
+                        <label>Pilih Peran <span class="text-red-500">*</span></label>
+                        <div class="role-selection">
+                            <label class="role-btn {{ old('role') == 'pasien' ? 'active' : '' }}">
+                                <input type="radio" name="role" value="pasien" {{ old('role') == 'pasien' ? 'checked' : 'checked' }} required>
+                                <i class="fas fa-user-injured"></i>
+                                <span>Pasien</span>
+                            </label>
+                            <label class="role-btn {{ old('role') == 'petugas' ? 'active' : '' }}">
+                                <input type="radio" name="role" value="petugas" {{ old('role') == 'petugas' ? 'checked' : '' }}>
+                                <i class="fas fa-user-tie"></i>
+                                <span>Petugas</span>
+                            </label>
+                        </div>
+                        @error('role')
+                            <span class="invalid-feedback" role="alert">
+                                <strong>{{ $message }}</strong>
+                            </span>
+                        @enderror
+                    </div>
+
+                    <div class="auth-form-group">
+                        <button type="submit" class="btn-submit">
+                            <span>Selesai</span>
+                            <i class="fas fa-check"></i>
+                        </button>
+                    </div>
+                </form>
+            @else
+                <div class="auth-message">
+                    <p>Data registrasi tidak ditemukan. Silakan daftar ulang.</p>
+                    <div class="mt-4">
+                        <a href="{{ route('register') }}" class="btn-submit">Kembali ke Halaman Daftar</a>
+                    </div>
+                </div>
+            @endif
         </div>
-        <form action="{{ route('register.google.complete.submit') }}" method="POST">
-            @csrf
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input id="email" name="email" type="email" value="{{ $email }}" readonly>
-            </div>
-            <div class="role-toggle-group">
-                <input type="hidden" name="role" id="roleInput" value="pasien">
-                <button type="button" id="btnPasien" class="role-toggle-btn active">Pasien</button>
-                <button type="button" id="btnPetugas" class="role-toggle-btn">Petugas</button>
-            </div>
-            <div class="form-group">
-                <label for="username">Username</label>
-                <input type="text" name="username" id="username" placeholder="Pilih username unik" required>
-            </div>
-            <div class="form-group">
-                <label for="fullname">Nama Lengkap</label>
-                <input type="text" name="fullname" id="fullname" placeholder="Nama Lengkap" value="{{ $fullname }}" required>
-            </div>
-            <div class="form-group">
-                <label for="nomor_hp">Nomor HP</label>
-                <input type="text" name="nomor_hp" id="nomor_hp" placeholder="Nomor HP aktif" required>
-            </div>
-            <button type="submit" class="btn-register">Simpan &amp; Lanjutkan</button>
-        </form>
     </div>
-</div>
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const btnPasien = document.getElementById('btnPasien');
-        const btnPetugas = document.getElementById('btnPetugas');
-        const roleInput = document.getElementById('roleInput');
-        const leftPanel = document.querySelector('.left-panel');
-        btnPasien.addEventListener('click', function() {
-            roleInput.value = 'pasien';
-            btnPasien.classList.add('active');
-            btnPetugas.classList.remove('active');
-            leftPanel.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+
+    <script>
+        // Script untuk toggle role button
+        document.addEventListener('DOMContentLoaded', function() {
+            const roleButtons = document.querySelectorAll('.role-btn');
+            roleButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    roleButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    const radio = this.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = true;
+                });
+            });
         });
-        btnPetugas.addEventListener('click', function() {
-            roleInput.value = 'petugas';
-            btnPetugas.classList.add('active');
-            btnPasien.classList.remove('active');
-            leftPanel.style.background = 'linear-gradient(135deg, #f2994a 0%, #8e44ad 100%)';
-        });
-        // Set initial, if reload
-        if(roleInput.value === 'petugas') {
-            btnPetugas.classList.add('active');
-            btnPasien.classList.remove('active');
-            leftPanel.style.background = 'linear-gradient(135deg, #f2994a 0%, #8e44ad 100%)';
-        } else {
-            btnPasien.classList.add('active');
-            btnPetugas.classList.remove('active');
-            leftPanel.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
-        }
-    });
-</script>
+    </script>
 </body>
 </html>

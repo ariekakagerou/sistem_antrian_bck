@@ -66,17 +66,30 @@ class GoogleController extends Controller
         if (!$googleRegister) {
             return redirect()->route('register');
         }
+        
         $request->validate([
-            'username' => 'required|alpha_dash|min:3|max:50|unique:users,username',
-            'fullname' => 'required|string|max:100|regex:/^[a-zA-Z\s\'-]+$/u',
+            'fullname' => 'required|string|max:100|regex:/^[a-zA-Z\s\'\-\.]+$/u',
             'nomor_hp' => 'required|regex:/^[0-9]{10,15}$/|unique:users,nomor_hp',
             'role' => 'required|in:pasien,petugas',
         ], [
             'nomor_hp.regex' => 'Nomor HP harus 10-15 digit angka.',
             'fullname.regex' => 'Nama hanya boleh mengandung huruf, spasi, tanda hubung, dan apostrof.',
         ]);
+        
+        // Generate username dari fullname
+        $baseUsername = strtolower(preg_replace('/[^a-zA-Z0-9]/', '', $request->fullname));
+        $username = $baseUsername;
+        $counter = 1;
+        
+        // Pastikan username unik
+        while (User::where('username', $username)->exists()) {
+            $username = $baseUsername . $counter;
+            $counter++;
+        }
+        
         $user = User::create([
-            'username' => strip_tags(trim($request->username)),
+            'name' => strip_tags(trim($request->fullname)), // Tambahkan ini
+            'username' => $username,
             'fullname' => strip_tags(trim($request->fullname)),
             'email' => $googleRegister['email'],
             'google_id' => $googleRegister['google_id'],

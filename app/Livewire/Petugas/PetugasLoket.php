@@ -6,6 +6,7 @@ use Livewire\Component;
 use App\Models\Antrian;
 use App\Models\Loket;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class PetugasLoket extends Component
 {
@@ -21,26 +22,91 @@ class PetugasLoket extends Component
     // Polling untuk auto-refresh setiap 10 detik
     protected $listeners = ['refreshData' => 'loadData'];
 
+    protected function getDefaultLoketData()
+    {
+        return [
+            'id' => 1,
+            'nomor' => '1',
+            'nama' => 'Loket 1',
+            'selesai_hari_ini' => 0,
+            'target_harian' => 100,
+            'efisiensi' => 0,
+            'waktu_rata_rata' => '00:00',
+            'rata_waktu' => '0 menit',
+            'antrian_selanjutnya' => 'Tidak ada',
+            'antrian_terakhir' => 'Tidak ada',
+            'status' => 'online',
+            'menunggu' => 0,
+            'dipanggil' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+            'is_online' => true,
+            'waktu_buka' => now()->format('H:i'),
+            'waktu_tutup' => '22:00',
+            'total_antrian' => 0,
+            'antrian_selesai' => 0,
+            'antrian_dilewati' => 0,
+            'waktu_tunggu_rata' => 0
+        ];
+    }
+
+
     public function mount()
     {
-        if (!Auth::check() || !in_array(Auth::user()->role, ['petugas', 'admin'])) {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        try {
+            // Pastikan session auth tersedia
+            if (!Auth::check()) {
+                return redirect()->route('login');
+            }
+
+            // Cek role user
+            $user = Auth::user();
+            if (!in_array($user->role, ['petugas', 'admin'])) {
+                abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+            }
+            
+            $this->namaPetugas = $user->fullname ?? 'Petugas';
+            
+            // Inisialisasi data default terlebih dahulu
+            $this->loket = $this->getDefaultLoketData();
+            $this->loketId = 1; // Default value
+            
+            // Coba dapatkan data dari database
+            try {
+                $loketDb = Loket::first();
+                if ($loketDb) {
+                    $this->loket = array_merge($this->loket, [
+                        'id' => $loketDb->id ?? 1,
+                        'nomor' => $loketDb->nomor ?? '1',
+                        'nama' => $loketDb->nama ?? 'Loket 1',
+                        'status' => ($loketDb->status ?? false) ? 'online' : 'offline',
+                        'created_at' => $loketDb->created_at ?? now(),
+                        'updated_at' => $loketDb->updated_at ?? now()
+                    ]);
+                    $this->loketId = $loketDb->id;
+                }
+            } catch (\Exception $dbError) {
+                \Log::error('Database error in mount: ' . $dbError->getMessage());
+                // Tetap lanjut dengan data default
+            }
+            
+            // Pastikan loadData tidak throw exception
+            try {
+                $this->loadData();
+            } catch (\Exception $loadError) {
+                \Log::error('Error in loadData: ' . $loadError->getMessage());
+                $this->antrian = [];
+            }
+            
+        } catch (\Exception $e) {
+            \Log::error('Critical error in mount: ' . $e->getMessage());
+            \Log::error($e->getTraceAsString());
+            
+            // Pastikan data default selalu ada
+            $this->loket = $this->getDefaultLoketData();
+            $this->loketId = 1;
+            $this->antrian = [];
         }
-        
-        $user = Auth::user();
-        if ($user->role !== 'petugas' && $user->role !== 'admin') {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
-        }
-        
-        $this->namaPetugas = Auth::check() ? Auth::user()->fullname : 'Petugas';
-        
-        // Untuk demo, ambil loket pertama (bisa diganti dengan loket yang dipilih petugas)
-        $this->loket = Loket::first();
-        if ($this->loket) {
-            $this->loketId = $this->loket->id;
-        }
-        
-        $this->loadData();
     }
 
     public function loadData()
@@ -219,37 +285,154 @@ class PetugasLoket extends Component
         }
     }
 
+
+
     public function render()
     {
-        // Hitung statistik
-        $menunggu = Antrian::where('loket_id', $this->loketId)
-            ->where('status', 'menunggu')
-            ->count();
+        try {
+            // Pastikan data dasar tersedia
+            if (!$this->loketId) $this->loketId = 1;
+            if (empty($this->loket)) $this->loket = $this->getDefaultLoketData();
+            
+            // Pastikan array antrian terdefinisi
+            if (!is_array($this->antrian)) {
+                $this->antrian = [];
+            }
+            
+            // Hitung statistik dengan error handling
+            try {
+                $this->hitungStatistik();
+            } catch (\Exception $e) {
+                \Log::error('Error in hitungStatistik: ' . $e->getMessage());
+                // Tetap lanjut dengan data default
+                $this->loket['menunggu'] = $this->loket['menunggu'] ?? 0;
+                $this->loket['dipanggil'] = $this->loket['dipanggil'] ?? 0;
+            }
+            
+            // Dapatkan data antrian yang sedang dipanggil
+            $dipanggilAntrian = null;
+            try {
+                $dipanggilAntrian = Antrian::where('loket_id', $this->loketId)
+                    ->where('status', 'dipanggil')
+                    ->latest('waktu_panggil')
+                    ->first();
+            } catch (\Exception $e) {
+                \Log::error('Error getting dipanggilAntrian: ' . $e->getMessage());
+                $dipanggilAntrian = null;
+            }
+            
+            // Gabungkan data default dengan data yang ada
+            $loketData = array_merge($this->getDefaultLoketData(), $this->loket);
+            
+            // Pastikan semua key yang diperlukan ada
+            $viewData = [
+                'loket' => $loketData,
+                'antrian' => is_array($this->antrian) ? $this->antrian : [],
+                'namaPetugas' => $this->namaPetugas ?? 'Petugas',
+                'dipanggilAntrian' => $dipanggilAntrian
+            ];
+            
+            return view('livewire.petugas.petugas-loket', $viewData);
+            
+        } catch (\Exception $e) {
+            \Log::error('Error in render: ' . $e->getMessage());
+            \Log::error($e->getTraceAsString());
+            
+            // Return view dengan data default jika terjadi error
+            return view('livewire.petugas.petugas-loket', [
+                'loket' => [
+                    'id' => 1,
+                    'nomor' => '1',
+                    'nama' => 'Loket 1',
+                    'selesai_hari_ini' => 0,
+                    'target_harian' => 100,
+                    'efisiensi' => 0,
+                    'waktu_rata_rata' => '00:00',
+                    'rata_waktu' => '0 menit',
+                    'antrian_selanjutnya' => 'Tidak ada',
+                    'antrian_terakhir' => 'Tidak ada',
+                    'status' => 'online',
+                    'menunggu' => 0,
+                    'dipanggil' => 0
+                ],
+                'antrian' => [],
+                'namaPetugas' => $this->namaPetugas,
+                'dipanggilAntrian' => null
+            ]);
+        }
+    }
 
-        $dipanggil = Antrian::where('loket_id', $this->loketId)
-            ->where('status', 'dipanggil')
-            ->latest('waktu_panggil')
-            ->first();
+    protected function hitungStatistik()
+    {
+        if (!$this->loketId) {
+            return;
+        }
+        
+        try {
+            // Hitung statistik antrian
+            $menunggu = Antrian::where('loket_id', $this->loketId)
+                ->where('status', 'menunggu')
+                ->count();
+                
+            $dipanggil = Antrian::where('loket_id', $this->loketId)
+                ->where('status', 'dipanggil')
+                ->latest('waktu_panggil')
+                ->first();
+                
+            $selesaiHariIni = Antrian::where('loket_id', $this->loketId)
+                ->where('status', 'selesai')
+                ->whereDate('updated_at', today())
+                ->count();
 
-        $selesaiHariIni = Antrian::where('loket_id', $this->loketId)
-            ->where('status', 'selesai')
-            ->whereDate('updated_at', today())
-            ->count();
-
-        $loketData = [
-            'nama' => $this->loket ? $this->loket->nama_loket : 'Tidak Ada',
-            'nomor' => 'LOKET ' . ($this->loketId ?? '0'),
-            'menunggu' => $menunggu,
-            'dipanggil' => $dipanggil ? $dipanggil->nomor_antrian : '-',
-            'selesai_hari_ini' => $selesaiHariIni,
-            'rata_waktu' => '8 menit', // Bisa dihitung dari data
-            'target_harian' => 60,
-            'efisiensi' => min(100, round(($selesaiHariIni / 60) * 100)),
-        ];
-
-        return view('livewire.petugas.petugas-loket', [
-            'loket' => $loketData,
-            'dipanggilAntrian' => $dipanggil,
-        ]);
+            // Pastikan target_harian ada di array loket
+            $targetHarian = isset($this->loket['target_harian']) ? $this->loket['target_harian'] : 100;
+            
+            // Hitung rata-rata waktu layanan (dalam menit)
+            $rataWaktu = 0;
+            try {
+                if ($selesaiHariIni > 0) {
+                    // Hitung waktu layanan rata-rata dari database
+                    $waktuLayanan = Antrian::where('loket_id', $this->loketId)
+                        ->where('status', 'selesai')
+                        ->whereDate('updated_at', today())
+                        ->whereNotNull('waktu_panggil')
+                        ->selectRaw('AVG(EXTRACT(EPOCH FROM (updated_at - waktu_panggil))/60) as avg_time')
+                        ->value('avg_time');
+                    
+                    // Gunakan 5 menit sebagai default jika tidak ada data
+                    $rataWaktu = $waktuLayanan ? (int) round($waktuLayanan) : 5;
+                }
+                
+                // Pastikan $rataWaktu adalah integer
+                $rataWaktu = max(0, (int)$rataWaktu);
+                
+                // Update data loket
+                $this->loket['menunggu'] = $menunggu;
+                $this->loket['selesai_hari_ini'] = $selesaiHariIni;
+                $this->loket['efisiensi'] = min(100, (int) (($selesaiHariIni / max(1, $targetHarian)) * 100));
+                $this->loket['rata_waktu'] = $rataWaktu . ' menit';
+                $this->loket['waktu_rata_rata'] = sprintf('%02d:%02d', floor($rataWaktu / 60), $rataWaktu % 60);
+                
+            } catch (\Exception $e) {
+                // Log error dan set nilai default
+                \Log::error('Error in hitungStatistik: ' . $e->getMessage());
+                $this->loket['rata_waktu'] = '0 menit';
+                $this->loket['waktu_rata_rata'] = '00:00';
+            }
+            
+            // Update antrian selanjutnya
+            $antrianSelanjutnya = Antrian::where('loket_id', $this->loketId)
+                ->where('status', 'menunggu')
+                ->orderBy('created_at', 'asc')
+                ->first();
+                
+            $this->loket['antrian_selanjutnya'] = $antrianSelanjutnya ? $antrianSelanjutnya->nomor_antrian : 'Tidak ada';
+            
+            // Update antrian terakhir dipanggil
+            $this->loket['antrian_terakhir'] = $dipanggil ? $dipanggil->nomor_antrian : 'Tidak ada';
+            
+        } catch (\Exception $e) {
+            \Log::error('Error in hitungStatistik: ' . $e->getMessage());
+        }
     }
 }

@@ -22,34 +22,52 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         $validated = $request->validate([
-            'username' => 'required|alpha_dash|min:3|max:50|unique:users,username',
-            'fullname' => 'required|string|max:100|regex:/^[a-zA-Z\s\'-]+$/u',
+            'fullname' => 'required|string|max:100|regex:/^[a-zA-Z\s\'\-\.]+$/u',
             'email' => 'required|email:rfc,dns|max:255|unique:users,email',
             'nomor_hp' => 'required|regex:/^[0-9]{10,15}$/|unique:users,nomor_hp',
             'password' => 'required|confirmed|min:8|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/',
         ], [
-            'password.regex' => 'Password harus mengandung huruf kecil, huruf besar, dan angka.',
-            'nomor_hp.regex' => 'Nomor HP harus 10-15 digit angka.',
-            'fullname.regex' => 'Nama hanya boleh mengandung huruf, spasi, tanda hubung, dan apostrof.',
+            'fullname.required' => 'Nama lengkap harus diisi',
+            'fullname.regex' => 'Nama hanya boleh mengandung huruf, spasi, tanda hubung, dan titik',
+            'email.required' => 'Email harus diisi',
+            'email.email' => 'Format email tidak valid',
+            'email.unique' => 'Email sudah terdaftar',
+            'nomor_hp.required' => 'Nomor HP harus diisi',
+            'nomor_hp.regex' => 'Nomor HP harus 10-15 digit angka',
+            'nomor_hp.unique' => 'Nomor HP sudah terdaftar',
+            'password.required' => 'Password harus diisi',
+            'password.min' => 'Password minimal 8 karakter',
+            'password.regex' => 'Password harus mengandung huruf kecil, huruf besar, dan angka',
+            'password.confirmed' => 'Konfirmasi password tidak cocok',
         ]);
 
+        // Generate username dari nama lengkap
+        $username = strtolower(str_replace(' ', '.', $validated['fullname']));
+        $baseUsername = $username;
+        $counter = 1;
+
+        // Cek apakah username sudah ada, jika ya tambahkan angka di belakang
+        while (User::where('username', $username)->exists()) {
+            $username = $baseUsername . $counter;
+            $counter++;
+        }
+
         $user = User::create([
-            'username'   => strip_tags(trim($validated['username'])),
-            'fullname'   => strip_tags(trim($validated['fullname'])),
-            'email'      => strtolower(trim($validated['email'])),
-            'nomor_hp'   => preg_replace('/[^0-9]/', '', $validated['nomor_hp']),
-            'whatsapp'   => preg_replace('/[^0-9]/', '', $validated['nomor_hp']),
-            'password'   => Hash::make($validated['password']),
-            'role'       => $request->role ?? 'pasien',
+            'name' => $validated['fullname'],
+            'username' => $username,
+            'fullname' => strip_tags(trim($validated['fullname'])),
+            'email' => strtolower(trim($validated['email'])),
+            'nomor_hp' => preg_replace('/[^0-9]/', '', $validated['nomor_hp']),
+            'whatsapp' => preg_replace('/[^0-9]/', '', $validated['nomor_hp']),
+            'password' => Hash::make($validated['password']),
+            'role' => $request->role ?? 'pasien',
         ]);
         
         Auth::login($user);
         $request->session()->regenerate();
-        if ($user->role === 'petugas' || $user->role === 'admin') {
-            return redirect()->route('petugas.index')->with('success', 'Registrasi berhasil!');
-        } else {
-            return redirect()->route('pasien.index')->with('success', 'Registrasi berhasil!');
-        }
+        
+        // Redirect based on user role
+        return $this->redirectToRole($user, 'Registrasi berhasil! Selamat datang ' . $user->name . '!');
     }
 
     public function login(Request $request)
@@ -71,12 +89,8 @@ class AuthController extends Controller
             $request->session()->regenerate();
             
             $user = Auth::user();
-            // Redirect berdasarkan role
-            if ($user->role === 'petugas' || $user->role === 'admin') {
-                return redirect()->intended(route('petugas.index'));
-            } else {
-                return redirect()->intended(route('pasien.index'));
-            }
+            // Redirect based on user role
+            return $this->redirectToRole($user);
         }
         
         return back()->withErrors([
@@ -137,6 +151,34 @@ class AuthController extends Controller
                 'role' => $user->role,
             ]
         ], 201);
+    }
+
+    /**
+     * Redirect user based on their role
+     * 
+     * @param \App\Models\User $user
+     * @param string|null $message
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    protected function redirectToRole($user, $message = null)
+    {
+        $redirectTo = route('home'); // Default redirect
+        
+        switch ($user->role) {
+            case 'petugas':
+            case 'admin':
+                $redirectTo = route('petugas.loket');
+                break;
+            case 'pasien':
+                $redirectTo = route('pasien.dashboard');
+                break;
+        }
+        
+        if ($message) {
+            return redirect()->intended($redirectTo)->with('success', $message);
+        }
+        
+        return redirect()->intended($redirectTo);
     }
 
     public function loginApi(Request $request)

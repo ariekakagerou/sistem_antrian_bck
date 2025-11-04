@@ -20,9 +20,29 @@ class RoleMiddleware
             return redirect()->route('login')->with('error', 'Silakan login terlebih dahulu.');
         }
 
-        $userRole = Auth::user()->role;
+        $user = Auth::user();
+        $userRole = $user->role;
         
-        if (!in_array($userRole, $roles)) {
+        // Jika user adalah admin, selalu izinkan
+        if ($userRole === 'admin') {
+            return $next($request);
+        }
+        
+        // Cek apakah role user ada dalam daftar roles yang diizinkan
+        $allowedRoles = [];
+        foreach ($roles as $role) {
+            $allowedRoles = array_merge($allowedRoles, explode(',', $role));
+        }
+        
+        if (!in_array($userRole, $allowedRoles)) {
+            // Redirect ke halaman yang sesuai berdasarkan role
+            if ($userRole === 'pasien') {
+                return redirect()->route('pasien.dashboard');
+            } elseif ($userRole === 'petugas') {
+                return redirect()->route('petugas.index');
+            }
+            
+            // Default untuk role yang tidak dikenal
             abort(403, 'Anda tidak memiliki akses ke halaman ini.');
         }
 

@@ -11,21 +11,23 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('antrians', function (Blueprint $table) {
+        Schema::create('layanans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('loket_id')->constrained('lokets')->onDelete('cascade');
-            $table->string('nomor_antrian');
-            $table->enum('status', ['menunggu', 'dipanggil', 'selesai'])->default('menunggu');
-            $table->timestamp('waktu_panggil')->nullable();
+            $table->string('kode', 10)->unique();
+            $table->string('nama_layanan', 100);
+            $table->text('deskripsi')->nullable();
+            $table->integer('estimasi_waktu')->default(15); // dalam menit
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
+            $table->softDeletes();
         });
     }
-    
+
     /**
      * Reverse the migrations.
      */
     public function down(): void
     {
-        Schema::dropIfExists('antrians');
+        Schema::dropIfExists('layanans');
     }
 };

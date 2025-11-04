@@ -1,658 +1,549 @@
-@php
-// Get initials untuk avatar
-$initials = collect(explode(' ', $namaPetugas))->map(fn($n) => strtoupper(substr($n, 0, 1)))->take(2)->join('');
+@extends('layouts.livewire')
 
-// Hitung persentase untuk progress bar
-$selesaiHariIni = isset($loket['selesai_hari_ini']) ? (int) $loket['selesai_hari_ini'] : 0;
-$targetHarian = isset($loket['target_harian']) ? (int) $loket['target_harian'] : 0;
-$progressPercentage = $targetHarian > 0 ? min(100, max(0, (int) round(($selesaiHariIni / $targetHarian) * 100))) : 0;
-$efisiensiRaw = isset($loket['efisiensi']) ? (int) $loket['efisiensi'] : 0;
-$efisiensiPercentage = min(100, max(0, $efisiensiRaw));
-
-// Notifikasi (kosong untuk sekarang, bisa ditambahkan jika diperlukan)
-$notifications = [];
-@endphp
-
-<!DOCTYPE html>
-<html lang="id">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Petugas Loket - {{ $loket['nama'] }}</title>
-    <link rel="stylesheet" href="/css/petugas.css">
-</head>
-
-<body>
-    <div class="petugas-app" wire:poll.10s="loadData">
-        <header class="header">
-            <div class="header-left">
-                <svg class="logo" viewBox="0 0 60 60">
-                    <defs>
-                        <linearGradient id="logoGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" style="stop-color:#4FC3F7;stop-opacity:1" />
-                            <stop offset="100%" style="stop-color:#81C784;stop-opacity:1" />
-                        </linearGradient>
-                    </defs>
-                    <circle cx="30" cy="30" r="27" fill="url(#logoGradient)" />
-                    <text x="50%" y="56%" text-anchor="middle" font-size="23" fill="#ffffff" dominant-baseline="middle" font-weight="bold">🏥</text>
-                </svg>
-                <div>
-                    <span class="title-main">Dashboard Petugas Loket</span>
-                    <div class="loket-badge">{{ $loket['nomor'] }}</div>
-                </div>
-            </div>
-            <div class="header-right">
-                <div class="notification-bell" onclick="toggleNotifications()">
-                    <span class="bell-icon">🔔</span>
-                    <span class="notification-badge">{{ count($notifications) }}</span>
-                    <div class="notification-dropdown" id="notificationDropdown">
-                        <div class="notification-header">
-                            <span>Notifikasi</span>
-                            <button class="mark-all-read">Tandai semua dibaca</button>
-                        </div>
-                        <div class="notification-list">
-                            @foreach($notifications as $notif)
-                            <div class="notification-item notification-{{ $notif['type'] }}">
-                                <div class="notif-icon">
-                                    @if($notif['type'] === 'info') ℹ
-                                    @elseif($notif['type'] === 'warning') ⚠
-                                    @else ✅
-                                    @endif
-                                </div>
-                                <div class="notif-content">
-                                    <p>{{ $notif['message'] }}</p>
-                                    <small>{{ $notif['time'] }}</small>
-                                </div>
-                            </div>
-                            @endforeach
-                        </div>
+@section('content')
+<div>
+    <!-- Header with Enhanced Design -->
+    <header class="bg-gradient-to-r from-blue-600 to-blue-800 text-white shadow-lg relative z-10">
+        <div class="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-4 animate-fade-in-left">
+                    <div class="bg-white/20 p-2 rounded-lg backdrop-blur-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        </svg>
+                    </div>
+                    <div>
+                        {{-- Judul dihapus sesuai permintaan --}}
                     </div>
                 </div>
+                <div class="flex items-center space-x-4 animate-fade-in-right">
+                    <div class="bg-white/20 px-4 py-2 rounded-lg flex items-center backdrop-blur-sm">
+                        <span class="inline-block w-3 h-3 rounded-full {{ $loket['is_online'] ? 'bg-green-400' : 'bg-red-400' }} mr-2"></span>
+                        <span class="font-semibold">Loket {{ $loket['nomor'] ?? '1' }} - {{ $loket['is_online'] ? 'Online' : 'Offline' }}</span>
+                    </div>
+                    <div class="hidden md:block text-sm bg-white/10 px-4 py-2 rounded-lg backdrop-blur-sm">
+                        <div x-data="{ time: new Date().toLocaleTimeString('id-ID') }" 
+                             x-init="setInterval(() => time = new Date().toLocaleTimeString('id-ID'), 1000)"
+                             x-text="time" class="font-bold text-lg"></div>
+                        <div class="text-blue-100 text-xs">{{ now()->translatedFormat('l, d F Y') }}</div>
+                    </div>
+                    <button wire:click="logout" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg flex items-center transition-all duration-300 hover:scale-105">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        <span class="font-semibold">Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
 
-                <div class="petugas-info">
-                    <div class="petugas-avatar">{{ $initials }}</div>
-                    <div class="petugas-details">
-                        <span class="petugas-nama">{{ $namaPetugas }}</span>
-                        <span class="petugas-role">Petugas Loket</span>
+    <main class="max-w-7xl mx-auto px-4 pb-24 pt-6 sm:px-6 lg:px-8 relative z-10 overflow-x-hidden" x-data="{ activeTab: 'antrian' }">
+        <!-- Enhanced Stats Cards with Animations -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="stats-card animate-fade-in-up delay-100">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="stat-label">Antrian Hari Ini</p>
+                        <p class="stat-value">{{ $loket['total_antrian'] ?? 0 }}</p>
+                        <div class="flex items-center text-sm text-green-600 font-semibold mt-2">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clip-rule="evenodd"/>
+                            </svg>
+                            Total Pasien
+                        </div>
+                    </div>
+                    <div class="stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                        </svg>
                     </div>
                 </div>
-                <a href="{{ route('logout') }}" class="logout-btn">
-                    <span>🚪 Logout</span>
-                </a>
             </div>
-        </header>
 
-        <div class="status-bar fade-in">
-            <div class="status-item">
-                <span class="status-icon">🕐</span>
-                <span id="currentTime">Loading...</span>
+            <div class="stats-card animate-fade-in-up delay-200">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="stat-label">Terselesaikan</p>
+                        <p class="stat-value text-green-600">{{ $loket['antrian_selesai'] ?? 0 }}</p>
+                        <div class="flex items-center text-sm text-gray-600 font-semibold mt-2">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            Selesai Dilayani
+                        </div>
+                    </div>
+                    <div class="stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
             </div>
-            <div class="status-item">
-                <span class="status-icon">📅</span>
-                <span>{{ date('l, d F Y') }}</span>
+
+            <div class="stats-card animate-fade-in-up delay-300">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="stat-label">Rata-rata Waktu</p>
+                        <p class="stat-value text-yellow-600">{{ $loket['waktu_rata_rata'] ?? '0:00' }}</p>
+                        <div class="flex items-center text-sm text-gray-600 font-semibold mt-2">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                            </svg>
+                            Per Pasien
+                        </div>
+                    </div>
+                    <div class="stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                    </div>
+                </div>
             </div>
-            <div class="status-item status-online">
-                <span class="pulse-dot"></span>
-                <span>Online</span>
+
+            <div class="stats-card animate-fade-in-up delay-400">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="stat-label">Menunggu</p>
+                        <p class="stat-value text-purple-600">{{ $loket['menunggu'] ?? 0 }}</p>
+                        <div class="flex items-center text-sm text-orange-600 font-semibold mt-2">
+                            <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"/>
+                            </svg>
+                            Dalam Antrian
+                        </div>
+                    </div>
+                    <div class="stat-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <main>
-            <section class="loket-info grid fade-in">
-                <div class="loket-card">
-                    <div class="loket-icon">🏥</div>
-                    <span class="loket-label">Loket Aktif</span>
-                    <span class="loket-nama">{{ $loket['nama'] }}</span>
-                    <div class="loket-status-indicator">
-                        <span class="status-dot active"></span>
-                        <span>Aktif</span>
-                    </div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">⏳</div>
-                    <span class="stat-label">Menunggu</span>
-                    <span class="stat-value">{{ $loket['menunggu'] }}</span>
-                    <span class="stat-trend">↗ Antrian</span>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">📢</div>
-                    <span class="stat-label">Dipanggil</span>
-                    <span class="stat-value">{{ $loket['dipanggil'] }}</span>
-                    <span class="stat-trend">Aktif Sekarang</span>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon">✅</div>
-                    <span class="stat-label">Selesai Hari Ini</span>
-                    <span class="stat-value">{{ $loket['selesai_hari_ini'] }}</span>
-                    <div class="progress-mini">
-                        <div class="progress-fill" data-width="{{ isset($progressPercentage) ? (int) $progressPercentage : 0 }}"></div>
-                    </div>
-                    <span class="stat-trend">Target: {{ $loket['target_harian'] }}</span>
-                </div>
-            </section>
-
-            <section class="quick-actions fade-in">
-                <button class="quick-btn" wire:click="refreshAntrian" title="F5 untuk refresh">
-                    🔄 Refresh Data
-                    <span class="shortcut-badge">F5</span>
-                </button>
-                <button class="quick-btn quick-btn-primary" wire:click="panggilSelanjutnya" title="Space untuk panggil">
-                    ⭐ Panggil Berikutnya
-                    <span class="shortcut-badge">SPACE</span>
-                </button>
-                <button class="quick-btn" wire:click="togglePauseMode">
-                    ⏸ Mode Istirahat
-                </button>
-                <button class="quick-btn" wire:click="lihatRiwayat">
-                    📊 Lihat Riwayat
-                </button>
-                <button class="quick-btn" wire:click="exportData">
-                    📥 Export Data
-                </button>
-            </section>
-
-            <section class="dipanggil-highlight fade-in">
-                <div class="dipanggil-container">
-                    <div class="dipanggil-title">🔔 Nomor Sedang Dipanggil</div>
-                    <div class="nomor-dipanggil-wrapper">
-                        <div class="nomor-dipanggil">{{ $loket['dipanggil'] }}</div>
-                        <div class="wave-animation">
-                            <div class="wave"></div>
-                            <div class="wave"></div>
-                            <div class="wave"></div>
+        <!-- Main Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Current Queue - Left Section -->
+            <div class="lg:col-span-2">
+                <!-- Active Queue Display -->
+                <div class="bg-white shadow rounded-lg overflow-hidden animate-fade-in-up delay-500">
+                    <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-indigo-50 to-purple-50">
+                        <div class="flex items-center justify-between">
+                            <h2 class="text-lg font-bold text-gray-900 flex items-center">
+                                <svg class="w-6 h-6 mr-2 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/>
+                                </svg>
+                                Antrian Saat Ini
+                            </h2>
+                            <div class="flex items-center space-x-2">
+                                <span class="animate-pulse inline-block w-2 h-2 bg-red-500 rounded-full"></span>
+                                <span class="text-sm font-semibold text-gray-700">LIVE</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="dipanggil-info">
-                        <p><span class="info-label">Pasien:</span> <strong>{{ $dipanggilAntrian ? ($dipanggilAntrian->nomor_antrian ?? '-') : '-' }}</strong></p>
-                        <p><span class="info-label">Nomor Antrian:</span> {{ $loket['dipanggil'] }}</p>
-                        <p><span class="info-label">Lokasi:</span> {{ $loket['nama'] }} - {{ $loket['nomor'] }}</p>
-                    </div>
-                    <div class="dipanggil-actions">
-                        <button class="dipanggil-action-btn" wire:click="panggilUlang">
-                            🔊 Panggil Ulang
-                        </button>
-                        <button class="dipanggil-action-btn success" wire:click="selesaiDipanggil">
-                            ✅ Tandai Selesai
-                        </button>
-                    </div>
-                    <div class="timer-display">
-                        <span class="timer-icon">⏱</span>
-                        <span class="timer-text">Durasi: <span id="callTimer">00:00</span></span>
-                    </div>
-                </div>
-            </section>
-
-            <section class="filter-search-section fade-in">
-                <div class="search-box">
-                    <span class="search-icon">🔍</span>
-                    <input type="text" placeholder="Cari nomor antrian atau nama pasien..." class="search-input" wire:model="searchQuery">
-                </div>
-                <div class="filter-options">
-                    <select class="filter-select" wire:model="filterJenis">
-                        <option value="all">Semua Jenis</option>
-                        <option value="konsultasi">Konsultasi</option>
-                        <option value="kontrol">Kontrol</option>
-                        <option value="pemeriksaan">Pemeriksaan</option>
-                    </select>
-                    <select class="filter-select" wire:model="filterPrioritas">
-                        <option value="all">Semua Prioritas</option>
-                        <option value="urgent">Urgent</option>
-                        <option value="normal">Normal</option>
-                    </select>
-                </div>
-            </section>
-
-            <section class="antrian-section fade-in">
-                <div class="antrian-header">
-                    <div class="antrian-title">Daftar Antrian</div>
-                    <div class="filter-tabs">
-                        <button class="filter-tab active" wire:click="filterStatus('all')">
-                            <span class="tab-icon">📋</span>
-                            Semua <span class="tab-count">{{ count($antrian) }}</span>
-                        </button>
-                        <button class="filter-tab" wire:click="filterStatus('menunggu')">
-                            <span class="tab-icon">⏳</span>
-                            Menunggu <span class="tab-count">{{ collect($antrian)->where('status', 'menunggu')->count() }}</span>
-                        </button>
-                        <button class="filter-tab" wire:click="filterStatus('dipanggil')">
-                            <span class="tab-icon">📢</span>
-                            Dipanggil <span class="tab-count">{{ collect($antrian)->where('status', 'dipanggil')->count() }}</span>
-                        </button>
-                        <button class="filter-tab" wire:click="filterStatus('selesai')">
-                            <span class="tab-icon">✅</span>
-                            Selesai <span class="tab-count">{{ collect($antrian)->where('status', 'selesai')->count() }}</span>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="antrian-table-wrap">
-                    <table class="antrian-table">
-                        <thead>
-                            <tr>
-                                <th>Nomor</th>
-                                <th>Nama Pasien</th>
-                                <th>Jenis Layanan</th>
-                                <th>Waktu Ambil</th>
-                                <th>Prioritas</th>
-                                <th>Status</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if(empty($antrian))
-                            <tr>
-                                <td colspan="7" class="no-data">Tidak ada data antrian.</td>
-                            </tr>
-                            @else
-                            @foreach($antrian as $row)
-                            <tr class="row-{{ $row['status'] }} {{ $row['prioritas'] === 'urgent' ? 'row-urgent' : '' }}">
-                                <td class="nomor-cell">
-                                    {{ $row['nomor'] }}
-                                    @if($row['prioritas'] === 'urgent')
-                                    <span class="urgent-indicator" title="Pasien Prioritas">⚡</span>
-                                    @endif
-                                </td>
-                                <td>
-                                    <div class="pasien-info">
-                                        <span class="pasien-nama">{{ $row['pasien'] }}</span>
+                    <div class="p-6">
+                        @if($antrianAktif)
+                            <div class="text-center py-8 relative">
+                                <!-- Decorative Background -->
+                                <div class="absolute inset-0 flex items-center justify-center opacity-5">
+                                    <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
+                                        <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                                
+                                <div class="relative z-10">
+                                    <div class="inline-block bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl p-8 mb-6 shadow-2xl">
+                                        <div class="text-6xl font-bold text-white mb-2">
+                                            {{ $antrianAktif['nomor'] ?? '-' }}
+                                        </div>
+                                        <div class="text-sm text-indigo-100 font-semibold uppercase tracking-wider">Nomor Antrian</div>
                                     </div>
-                                </td>
-                                <td>
-                                    <span class="jenis-badge">{{ $row['jenis'] }}</span>
-                                </td>
-                                <td class="waktu-cell">
-                                    <span class="time-icon">🕐</span> {{ $row['waktu'] }}
-                                    @if($row['status'] === 'selesai' && isset($row['durasi']))
-                                    <br><small class="durasi-text">⏱ {{ $row['durasi'] }}</small>
-                                    @endif
-                                </td>
-                                <td>
-                                    <span class="prioritas-badge prioritas-{{ $row['prioritas'] }}">
-                                        {{ $row['prioritas'] === 'urgent' ? '🔴 Urgent' : '🟢 Normal' }}
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="status-badge status-{{ $row['status'] }}">
-                                        @if($row['status'] === 'menunggu')
-                                        Menunggu
-                                        @elseif($row['status'] === 'dipanggil')
-                                        Dipanggil
-                                        @else
-                                        Selesai
-                                        @endif
-                                    </span>
-                                </td>
-                                <td class="aksi">
-                                    @if($row['status'] === 'menunggu')
-                                    <button class="aksi-btn panggil" wire:click="panggil({{ $row['id'] }})" title="Panggil pasien ini">
-                                        📢 Panggil
-                                    </button>
-                                    <button class="aksi-btn lewati" wire:click="lewati({{ $row['id'] }})" title="Lewati sementara">
-                                        ⏭ Lewati
-                                    </button>
-                                    <button class="aksi-btn info-btn" wire:click="lihatDetailPasien({{ $row['id'] }})" title="Lihat detail">
-                                        ℹ
-                                    </button>
-                                    @elseif($row['status'] === 'dipanggil')
-                                    <button class="aksi-btn selesai" wire:click="selesai({{ $row['id'] }})">
-                                        ✅ Selesai
-                                    </button>
-                                    <button class="aksi-btn panggil" wire:click="panggilUlang({{ $row['id'] }})">
-                                        🔊 Panggil Ulang
-                                    </button>
-                                    <button class="aksi-btn cancel" wire:click="batalkanPanggilan({{ $row['id'] }})">
-                                        ❌ Batal
-                                    </button>
-                                    @else
-                                    <button class="aksi-btn lewati" wire:click="lihatDetail({{ $row['id'] }})">
-                                        👁 Detail
-                                    </button>
-                                    <button class="aksi-btn info-btn" wire:click="cetakStruk({{ $row['id'] }})">
-                                        🖨 Cetak
-                                    </button>
-                                    @endif
-                                </td>
-                            </tr>
-                            @endforeach
-                            @endif
-                        </tbody>
-                    </table>
-
-                    <div class="antrian-list-mobile">
-                        @if(empty($antrian))
-                        <div class="antrian-card-mobile no-data">Tidak ada data antrian.</div>
+                                    
+                                    <div class="bg-gray-50 rounded-xl p-6 mb-6 border border-gray-200">
+                                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                            <div class="text-center">
+                                                <div class="text-sm text-gray-500 font-semibold mb-1">Nama Pasien</div>
+                                                <div class="text-lg font-bold text-gray-900">{{ $antrianAktif['pasien'] ?? 'Nama Pasien' }}</div>
+                                            </div>
+                                            <div class="text-center">
+                                                <div class="text-sm text-gray-500 font-semibold mb-1">Jenis Layanan</div>
+                                                <div class="text-lg font-bold text-indigo-600">{{ $antrianAktif['jenis'] ?? 'Umum' }}</div>
+                                            </div>
+                                            <div class="text-center">
+                                                <div class="text-sm text-gray-500 font-semibold mb-1">Waktu Daftar</div>
+                                                <div class="text-lg font-bold text-gray-900">{{ $antrianAktif->waktu_daftar ? \Carbon\Carbon::parse($antrianAktif->waktu_daftar)->format('H:i') : '-' }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex justify-center space-x-4">
+                                        <button wire:click="panggilAntrianSelanjutnya" class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-bold flex items-center shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 9l3 3m0 0l-3 3m3-3H8m13 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Panggil Berikutnya
+                                        </button>
+                                        <button wire:click="lewatiAntrian" class="bg-yellow-500 hover:bg-yellow-600 text-white px-8 py-4 rounded-xl font-bold flex items-center shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7" />
+                                            </svg>
+                                            Lewati
+                                        </button>
+                                        <button wire:click="selesaiAntrian" class="bg-green-600 hover:bg-green-700 text-white px-8 py-4 rounded-xl font-bold flex items-center shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Selesai
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         @else
-                        @foreach($antrian as $row)
-                        <div class="antrian-card-mobile row-{{ $row['status'] }} {{ $row['prioritas'] === 'urgent' ? 'card-urgent' : '' }}">
-                            <div class="card-header-mobile">
-                                <div class="nomor">
-                                    {{ $row['nomor'] }}
-                                    @if($row['prioritas'] === 'urgent')
-                                    <span class="urgent-indicator">⚡</span>
-                                    @endif
+                            <div class="text-center py-16">
+                                <div class="inline-block bg-gray-100 rounded-full p-8 mb-6">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                    </svg>
                                 </div>
-                                <span class="status-badge status-{{ $row['status'] }}">
-                                    @if($row['status'] === 'menunggu')
-                                    Menunggu
-                                    @elseif($row['status'] === 'dipanggil')
-                                    Dipanggil
-                                    @else
-                                    Selesai
-                                    @endif
-                                </span>
+                                <h3 class="text-2xl font-bold text-gray-900 mb-2">Tidak Ada Antrian Aktif</h3>
+                                <p class="text-gray-500 mb-8">Klik tombol di bawah untuk memanggil antrian berikutnya</p>
+                                <button wire:click="panggilAntrianSelanjutnya" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white px-10 py-4 rounded-xl font-bold flex items-center mx-auto shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                    Panggil Antrian Berikutnya
+                                </button>
                             </div>
-                            <div class="card-body-mobile">
-                                <div class="info-row">
-                                    <span class="info-icon">👤</span>
-                                    <span>{{ $row['pasien'] }}</span>
-                                </div>
-                                <div class="info-row">
-                                    <span class="info-icon">📋</span>
-                                    <span>{{ $row['jenis'] }}</span>
-                                </div>
-                                <div class="info-row">
-                                    <span class="info-icon">🕐</span>
-                                    <span>{{ $row['waktu'] }}</span>
-                                </div>
-                                <div class="info-row">
-                                    <span class="prioritas-badge prioritas-{{ $row['prioritas'] }}">
-                                        {{ $row['prioritas'] === 'urgent' ? '🔴 Urgent' : '🟢 Normal' }}
-                                    </span>
-                                </div>
-                            </div>
-                            <div class="aksi">
-                                @if($row['status'] === 'menunggu')
-                                <button class="aksi-btn panggil" wire:click="panggil({{ $row['id'] }})">
-                                    📢 Panggil
-                                </button>
-                                <button class="aksi-btn lewati" wire:click="lewati({{ $row['id'] }})">
-                                    ⏭ Lewati
-                                </button>
-                                @elseif($row['status'] === 'dipanggil')
-                                <button class="aksi-btn selesai" wire:click="selesai({{ $row['id'] }})">
-                                    ✅ Selesai
-                                </button>
-                                <button class="aksi-btn panggil" wire:click="panggilUlang({{ $row['id'] }})">
-                                    🔊 Ulang
-                                </button>
-                                @else
-                                <button class="aksi-btn lewati" wire:click="lihatDetail({{ $row['id'] }})">
-                                    👁 Detail
-                                </button>
-                                @endif
-                            </div>
-                        </div>
-                        @endforeach
                         @endif
                     </div>
                 </div>
 
-                <div class="pagination-section">
-                    <button class="pagination-btn">← Previous</button>
-                    <span class="pagination-info">Halaman 1 dari 1</span>
-                    <button class="pagination-btn">Next →</button>
-                </div>
-            </section>
-
-            <section class="stats-section fade-in">
-                <div class="section-title-wrapper">
-                    <div class="antrian-title">📊 Statistik & Performa Hari Ini</div>
-                </div>
-                <div class="stats-grid">
-                    <div class="stat-mini-card">
-                        <div class="stat-mini-header">
-                            <span class="stat-mini-icon">✅</span>
-                            <div class="stat-mini-label">Total Selesai</div>
-                        </div>
-                        <div class="stat-mini-value">{{ $loket['selesai_hari_ini'] }}</div>
-                        <div class="stat-mini-footer">
-                            <span class="stat-change positive">+5 dari kemarin</span>
-                        </div>
-                    </div>
-                    <div class="stat-mini-card">
-                        <div class="stat-mini-header">
-                            <span class="stat-mini-icon">⏱</span>
-                            <div class="stat-mini-label">Rata-rata Waktu</div>
-                        </div>
-                        <div class="stat-mini-value" style="font-size: 1.5rem;">{{ $loket['rata_waktu'] }}</div>
-                        <div class="stat-mini-footer">
-                            <span class="stat-change positive">-2 menit lebih cepat</span>
-                        </div>
-                    </div>
-                    <div class="stat-mini-card">
-                        <div class="stat-mini-header">
-                            <span class="stat-mini-icon">⏳</span>
-                            <div class="stat-mini-label">Sedang Menunggu</div>
-                        </div>
-                        <div class="stat-mini-value">{{ $loket['menunggu'] }}</div>
-                        <div class="stat-mini-footer">
-                            <span class="stat-change">Dalam antrian</span>
-                        </div>
-                    </div>
-                    <div class="stat-mini-card">
-                        <div class="stat-mini-header">
-                            <span class="stat-mini-icon">📈</span>
-                            <div class="stat-mini-label">Total Hari Ini</div>
-                        </div>
-                        <div class="stat-mini-value">{{ $loket['selesai_hari_ini'] + $loket['menunggu'] + 1 }}</div>
-                        <div class="stat-mini-footer">
-                            <span class="stat-change">Semua status</span>
-                        </div>
-                    </div>
-                    <div class="stat-mini-card stat-performance">
-                        <div class="stat-mini-header">
-                            <span class="stat-mini-icon">🎯</span>
-                            <div class="stat-mini-label">Tingkat Efisiensi</div>
-                        </div>
-                        <div class="performance-chart">
-                            <div class="circular-progress" data-progress="{{ (int) $efisiensiPercentage }}">
-                                <div class="progress-value">{{ $loket['efisiensi'] }}%</div>
+                <!-- Queue List Table -->
+                <div class="mt-6 bg-white shadow rounded-lg overflow-hidden animate-fade-in-up delay-600">
+                    <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100">
+                        <div class="flex justify-between items-center flex-wrap gap-4">
+                            <h2 class="text-lg font-bold text-gray-900 flex items-center">
+                                <svg class="w-6 h-6 mr-2 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
+                                    <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                </svg>
+                                Daftar Antrian
+                            </h2>
+                            <div class="flex space-x-3">
+                                <div class="relative">
+                                    <select wire:model.live="filterStatus" class="block appearance-none bg-white border-2 border-gray-300 text-gray-700 py-2.5 px-4 pr-10 rounded-xl font-semibold leading-tight focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-300 hover:border-indigo-400">
+                                        <option value="all">Semua Status</option>
+                                        <option value="menunggu">Menunggu</option>
+                                        <option value="dipanggil">Dipanggil</option>
+                                        <option value="selesai">Selesai</option>
+                                        <option value="dilewati">Dilewati</option>
+                                    </select>
+                                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-700">
+                                        <svg class="fill-current h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                                            <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+                                        </svg>
+                                    </div>
+                                </div>
+                                <div class="relative">
+                                    <input type="text" wire:model.live.debounce.300ms="searchQuery" placeholder="Cari pasien..." class="block w-full px-4 py-2.5 pl-10 border-2 border-gray-300 rounded-xl font-semibold focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all duration-300 hover:border-indigo-400">
+                                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                        <svg class="h-5 w-5 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                                        </svg>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="stat-mini-footer">
-                            <span class="stat-change positive">Performa Baik</span>
-                        </div>
                     </div>
-                    <div class="stat-mini-card stat-target">
-                        <div class="stat-mini-header">
-                            <span class="stat-mini-icon">🎯</span>
-                            <div class="stat-mini-label">Progress Target</div>
-                        </div>
-                        <div class="target-progress">
-                            <div class="progress-bar-wrapper">
-                                <div class="progress-bar" data-width="{{ isset($progressPercentage) ? (int) $progressPercentage : 0 }}"></div>
-                            </div>
-                            <div class="target-text">{{ $loket['selesai_hari_ini'] }} / {{ $loket['target_harian'] }}</div>
-                        </div>
-                        <div class="stat-mini-footer">
-                            <span class="stat-change">{{ $loket['target_harian'] - $loket['selesai_hari_ini'] }} lagi menuju target</span>
-                        </div>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">No. Antrian</th>
+                                    <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Nama</th>
+                                    <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Layanan</th>
+                                    <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Waktu Daftar</th>
+                                    <th scope="col" class="px-6 py-4 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Status</th>
+                                    <th scope="col" class="px-6 py-4 text-right text-xs font-bold text-gray-700 uppercase tracking-wider">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                @if(isset($antrian) && is_array($antrian))
+                                    @foreach($antrian as $item)
+                                        <tr class="hover:bg-gradient-to-r hover:from-indigo-50 hover:to-purple-50 transition-all duration-200">
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 h-10 w-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-lg flex items-center justify-center">
+                                                        <span class="text-white font-bold">{{ substr($item->nomor_antrian, -2) }}</span>
+                                                    </div>
+                                                    <div class="ml-3">
+                                                        <div class="text-sm font-bold text-gray-900">{{ $item['nomor'] ?? '' }}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 h-10 w-10 bg-gray-200 rounded-full flex items-center justify-center">
+                                                        <svg class="h-6 w-6 text-gray-500" fill="currentColor" viewBox="0 0 20 20">
+                                                            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                                        </svg>
+                                                    </div>
+                                                    <div class="ml-3">
+                                                        <div class="text-sm font-bold text-gray-900">{{ $item->pasien }}</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="text-sm text-gray-900 font-semibold">{{ $item->jenis }}</div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center text-sm text-gray-500 font-medium">
+                                                    <svg class="w-4 h-4 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                                                    </svg>
+                                                    {{ \Carbon\Carbon::parse($item->waktu_daftar)->format('H:i') }}
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                @php
+                                                    $statusColors = [
+                                                        'menunggu' => 'bg-yellow-100 text-yellow-800',
+                                                        'dipanggil' => 'bg-blue-100 text-blue-800',
+                                                        'selesai' => 'bg-green-100 text-green-800',
+                                                        'dilewati' => 'bg-red-100 text-red-800'
+                                                    ];
+                                                    $color = $statusColors[$item->status] ?? 'bg-gray-100 text-gray-800';
+                                                @endphp
+                                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $color }}">
+                                                    {{ ucfirst($item->status) }}
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                                @if($item->status === 'menunggu')
+                                                    <button wire:click="panggil({{ $item['id'] }})" class="text-blue-600 hover:text-blue-900 font-bold mr-3 hover:underline">Panggil</button>
+                                                @elseif($item->status === 'dipanggil')
+                                                    <button wire:click="selesaiAntrian({{ $item->id }})" class="text-green-600 hover:text-green-900 font-bold mr-3 hover:underline">Selesai</button>
+                                                    <button wire:click="lewatiAntrian({{ $item->id }})" class="text-yellow-600 hover:text-yellow-900 font-bold hover:underline">Lewati</button>
+                                                @endif
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                @endif
+                            </tbody>
+                        </table>
                     </div>
-                </div>
-            </section>
-
-            <section class="tips-panel fade-in">
-                <div class="tips-header">
-                    <span class="tips-icon">💡</span>
-                    <span class="tips-title">Tips & Keyboard Shortcuts</span>
-                </div>
-                <div class="tips-grid">
-                    <div class="tip-item">
-                        <kbd>SPACE</kbd>
-                        <span>Panggil antrian berikutnya</span>
+                    <div class="px-6 py-4 border-t border-gray-200 bg-gray-50">
+                        {{-- Pagination dihapus karena data sudah di-fetch sebagai array --}}
                     </div>
-                    <div class="tip-item">
-                        <kbd>F5</kbd>
-                        <span>Refresh data antrian</span>
-                    </div>
-                    <div class="tip-item">
-                        <kbd>ESC</kbd>
-                        <span>Batalkan aksi</span>
-                    </div>
-                    <div class="tip-item">
-                        <kbd>Ctrl + P</kbd>
-                        <span>Cetak laporan</span>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <footer class="footer">
-            <div class="footer-content">
-                <div class="footer-main">
-                    <span>💙 Sistem Antrian Digital RS Sehat Selalu 💚</span>
-                </div>
-                <div class="footer-info">
-                    <small>Dashboard Petugas Loket - {{ date('d M Y') }}</small>
-                    <small>Version 2.0.0</small>
-                    <small>© 2025 RS Sehat Selalu</small>
                 </div>
             </div>
-        </footer>
-    </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            // Helper: panggil method Livewire secara langsung jika tersedia
-            function callLivewireMethod(methodName, ...args) {
-                try {
-                    if (window.Livewire) {
-                        const root = document.querySelector('[wire\\:id]');
-                        if (root) {
-                            const componentId = root.getAttribute('wire:id');
-                            const component = Livewire.find(componentId);
-                            if (component && typeof component.call === 'function') {
-                                component.call(methodName, ...args);
-                                return true;
-                            }
-                        }
-                        // Fallback: emit event jika listener disiapkan di komponen
-                        if (typeof Livewire.emit === 'function') {
-                            Livewire.emit(methodName, ...args);
-                            return true;
-                        }
-                    }
-                } catch (err) {
-                    console.error('Livewire call error:', err);
-                }
-                return false;
-            }
+            <!-- Right Panel -->
+            <div class="space-y-6">
+                <!-- Next Queue Card -->
+                <div class="bg-white shadow rounded-lg overflow-hidden animate-fade-in-right delay-500">
+                    <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-green-50 to-emerald-50">
+                        <h2 class="text-lg font-bold text-gray-900 flex items-center">
+                            <svg class="w-6 h-6 mr-2 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-8.707l-3-3a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                            </svg>
+                            Antrian Selanjutnya
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        @if($antrianSelanjutnya)
+                            <div class="text-center bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border-2 border-green-200">
+                                <div class="inline-block bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl p-6 mb-4 shadow-lg">
+                                    <div class="text-4xl font-bold text-white mb-1">
+                                        {{ $antrianSelanjutnya['nomor'] ?? 'Tidak ada' }}
+                                    </div>
+                                    <div class="text-xs text-green-100 font-semibold uppercase tracking-wider">Berikutnya</div>
+                                </div>
+                                <div class="mb-4">
+                                    <div class="text-sm text-gray-500 font-semibold mb-1">Nama Pasien</div>
+                                    <p class="text-lg font-bold text-gray-900">{{ $antrianSelanjutnya->pasien }}</p>
+                                    <p class="text-lg font-bold text-gray-900">{{ $antrianSelanjutnya->nama_pasien ?? 'Tidak ada data' }}</p>
+                                </div>
+                                <div class="mb-6">
+                                    <div class="text-sm text-gray-500 font-semibold mb-1">Jenis Layanan</div>
+                                    <p class="text-sm font-bold text-green-600">{{ $antrianSelanjutnya->jenis_layanan ?? '-' }}</p>
+                                </div>
+                                <button wire:click="panggilAntrian({{ $antrianSelanjutnya->id ?? 'null' }})" class="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-6 py-3 rounded-xl font-bold shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 flex items-center justify-center">
+                                    <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Panggil Sekarang
+                                </button>
+                            </div>
+                        @else
+                            <div class="text-center py-8 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
+                                <svg class="w-16 h-16 mx-auto text-gray-300 mb-3" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                                </svg>
+                                <p class="text-gray-500 font-semibold">Tidak ada antrian selanjutnya</p>
+                            </div>
+                        @endif
+                    </div>
+                </div>
 
-            // Real-time clock
-            function updateClock() {
-                const now = new Date();
-                const timeString = now.toLocaleTimeString('id-ID', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                    second: '2-digit'
-                });
-                const currentTimeEl = document.getElementById('currentTime');
-                if (currentTimeEl) currentTimeEl.textContent = timeString;
-            }
-            updateClock();
-            setInterval(updateClock, 1000);
+                <!-- Statistics Card -->
+                <div class="bg-white shadow rounded-lg overflow-hidden animate-fade-in-right delay-600">
+                    <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-purple-50 to-pink-50">
+                        <h2 class="text-lg font-bold text-gray-900 flex items-center">
+                            <svg class="w-6 h-6 mr-2 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z"/>
+                            </svg>
+                            Statistik Hari Ini
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-5">
+                            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-4 rounded-xl border border-blue-200">
+                                <div class="flex justify-between items-center text-sm text-gray-700 font-bold mb-2">
+                                    <span>Total Antrian</span>
+                                    <span class="text-blue-600 text-lg">{{ $loket['total_antrian'] ?? 0 }}</span>
+                                </div>
+                                <div class="w-full bg-blue-200 rounded-full h-3 overflow-hidden">
+                                    <div class="bg-gradient-to-r from-blue-500 to-indigo-500 h-3 rounded-full transition-all duration-1000 ease-out" style="width: {{ min(($loket['antrian_selesai'] ?? 0) / max(($loket['total_antrian'] ?? 1), 1) * 100, 100) }}%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-gradient-to-r from-green-50 to-emerald-50 p-4 rounded-xl border border-green-200">
+                                <div class="flex justify-between items-center text-sm text-gray-700 font-bold mb-2">
+                                    <span>Selesai</span>
+                                    <span class="text-green-600 text-lg">{{ $loket['antrian_selesai'] ?? 0 }}</span>
+                                </div>
+                                <div class="w-full bg-green-200 rounded-full h-3 overflow-hidden">
+                                    <div class="bg-gradient-to-r from-green-500 to-emerald-500 h-3 rounded-full transition-all duration-1000 ease-out" style="width: {{ min(($loket['antrian_selesai'] ?? 0) / max(($loket['total_antrian'] ?? 1), 1) * 100, 100) }}%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-gradient-to-r from-yellow-50 to-orange-50 p-4 rounded-xl border border-yellow-200">
+                                <div class="flex justify-between items-center text-sm text-gray-700 font-bold mb-2">
+                                    <span>Dilewati</span>
+                                    <span class="text-yellow-600 text-lg">{{ $loket['antrian_dilewati'] ?? 0 }}</span>
+                                </div>
+                                <div class="w-full bg-yellow-200 rounded-full h-3 overflow-hidden">
+                                    <div class="bg-gradient-to-r from-yellow-500 to-orange-500 h-3 rounded-full transition-all duration-1000 ease-out" style="width: {{ min(($loket['antrian_dilewati'] ?? 0) / max(($loket['total_antrian'] ?? 1), 1) * 100, 100) }}%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-gradient-to-r from-purple-50 to-pink-50 p-4 rounded-xl border border-purple-200">
+                                <div class="flex justify-between items-center text-sm text-gray-700 font-bold mb-2">
+                                    <span>Rata-rata Waktu</span>
+                                    <span class="text-purple-600 text-lg">{{ $loket['waktu_rata_rata'] ?? '0:00' }}</span>
+                                </div>
+                                <div class="w-full bg-purple-200 rounded-full h-3 overflow-hidden">
+                                    <div class="bg-gradient-to-r from-purple-500 to-pink-500 h-3 rounded-full transition-all duration-1000 ease-out" style="width: {{ min(($loket['efisiensi'] ?? 0), 100) }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-            // Call timer
-            let callStartTime = Date.now();
+                <!-- Counter Information Card -->
+                <div class="bg-white shadow rounded-lg overflow-hidden animate-fade-in-right delay-700">
+                    <div class="px-6 py-4 border-b border-gray-200 bg-gradient-to-r from-indigo-50 to-blue-50">
+                        <h2 class="text-lg font-bold text-gray-900 flex items-center">
+                            <svg class="w-6 h-6 mr-2 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                            </svg>
+                            Informasi Loket
+                        </h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center py-3 border-b border-gray-100">
+                                <span class="text-gray-600 font-semibold flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a1 1 0 110 2h-3a1 1 0 01-1-1v-2a1 1 0 00-1-1H9a1 1 0 00-1 1v2a1 1 0 01-1 1H4a1 1 0 110-2V4zm3 1h2v2H7V5zm2 4H7v2h2V9zm2-4h2v2h-2V5zm2 4h-2v2h2V9z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Nama Loket
+                                </span>
+                                <span class="font-bold text-gray-900">{{ $loket['nama'] ?? 'Loket ' . ($loket['nomor'] ?? '1') }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-3 border-b border-gray-100">
+                                <span class="text-gray-600 font-semibold flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Status
+                                </span>
+                                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-bold {{ ($loket['status'] ?? 'offline') === 'online' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' }}">
+                                    <span class="h-2 w-2 rounded-full {{ ($loket['status'] ?? 'offline') === 'online' ? 'bg-green-500' : 'bg-red-500' }} mr-2"></span>
+                                    {{ ucfirst($loket['status'] ?? 'offline') }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-center py-3 border-b border-gray-100">
+                                <span class="text-gray-600 font-semibold flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Jam Operasional
+                                </span>
+                                <span class="font-bold text-gray-900">{{ $loket['waktu_buka'] ?? '08:00' }} - {{ $loket['waktu_tutup'] ?? '16:00' }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-3">
+                                <span class="text-gray-600 font-semibold flex items-center">
+                                    <svg class="w-5 h-5 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                                    </svg>
+                                    Petugas
+                                </span>
+                                <span class="font-bold text-gray-900">{{ $namaPetugas ?? 'Tidak ada' }}</span>
+                            </div>
+                            <div class="pt-4 mt-4 border-t border-gray-200">
+                                <button wire:click="toggleStatusLoket" class="w-full flex items-center justify-center px-6 py-3 border-2 border-transparent rounded-xl shadow-lg text-sm font-bold text-white transition-all duration-300 hover:scale-105 {{ ($loket['status'] ?? 'offline') === 'online' ? 'bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800' : 'bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700' }}">
+                                    @if(($loket['status'] ?? 'offline') === 'online')
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                                        </svg>
+                                        Tutup Loket
+                                    @else
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 11V7a4 4 0 118 0m-4 8v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2z" />
+                                        </svg>
+                                        Buka Loket
+                                    @endif
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
 
-            function updateCallTimer() {
-                const elapsed = Math.floor((Date.now() - callStartTime) / 1000);
-                const minutes = Math.floor(elapsed / 60);
-                const seconds = elapsed % 60;
-                const timerEl = document.getElementById('callTimer');
-                if (timerEl) {
-                    timerEl.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-                }
-            }
-            setInterval(updateCallTimer, 1000);
+    <!-- Enhanced Live Status Bar -->
+    <div class="fixed bottom-0 left-0 right-0 bg-gradient-to-r from-gray-900 to-gray-800 text-white p-2 text-sm shadow-2xl z-40 border-t-2 border-indigo-500">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-4">
+                <span class="inline-flex items-center px-3 py-1 bg-green-600/90 backdrop-blur-sm rounded-full font-bold text-xs text-white shadow-md">
+                    <span class="inline-block w-2 h-2 rounded-full bg-white/90 mr-2 animate-pulse"></span>
+                    <span class="text-white/95 font-semibold tracking-wide">TERHUBUNG</span>
+                </span>
+                <div class="hidden md:block">
+                    <span class="font-semibold">Loket: {{ $loket['nomor'] ?? '1' }} - {{ $loket['nama'] ?? 'Loket ' . ($loket['nomor'] ?? '1') }}</span>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="hidden md:flex items-center">
+                    <svg class="w-4 h-4 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
+                    </svg>
+                    <span class="font-semibold">Petugas: {{ $namaPetugas ?? 'Tidak ada' }}</span>
+                </div>
+                <div class="flex items-center bg-white/10 px-3 py-1 rounded-lg">
+                    <svg class="w-4 h-4 mr-2 text-gray-400" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"/>
+                    </svg>
+                    <span class="font-mono font-bold" x-data="{ time: new Date().toLocaleTimeString('id-ID') }" 
+                          x-init="setInterval(() => time = new Date().toLocaleTimeString('id-ID'), 1000)"
+                          x-text="time"></span>
+                </div>
+            </div>
+        </div>
 
-            // Track Livewire in-flight messages to avoid overlapping requests
-            let inFlightMessages = 0;
-            if (window.Livewire && typeof Livewire.hook === 'function') {
-                Livewire.hook('message.sent', () => { inFlightMessages++; });
-                Livewire.hook('message.processed', () => { inFlightMessages = Math.max(0, inFlightMessages - 1); });
-            }
-
-            // Keyboard shortcuts
-            document.addEventListener('keydown', function(e) {
-                // SPACE - Panggil berikutnya
-                if (e.code === 'Space' && !e.target.matches('input, textarea')) {
-                    if (inFlightMessages > 0) return; // jangan antre request
-                    const ok = callLivewireMethod('panggilSelanjutnya');
-                    if (ok) e.preventDefault();
-                }
-
-                // F5 - Refresh (native behavior, tapi bisa dikustomisasi)
-                if (e.key === 'F5') {
-                    if (inFlightMessages > 0) return;
-                    const ok = callLivewireMethod('refreshAntrian');
-                    if (ok) e.preventDefault();
-                }
-
-                // ESC - Close notifications
-                if (e.key === 'Escape') {
-                    const dd = document.getElementById('notificationDropdown');
-                    if (dd) dd.classList.remove('show');
-                }
-            });
-
-            // Auto refresh sudah ditangani oleh Livewire polling
-
-            // Animasi saat ada perubahan status
-            const rows = document.querySelectorAll('.antrian-table tbody tr, .antrian-card-mobile');
-            rows.forEach(row => {
-                row.style.animation = 'fadeIn 0.5s ease-in';
-            });
-
-            // Terapkan progress dari data attribute agar lolos linter
-            document.querySelectorAll('.progress-fill[data-width]').forEach(el => {
-                const w = Number(el.getAttribute('data-width')) || 0;
-                el.style.width = `${Math.max(0, Math.min(100, w))}%`;
-            });
-            document.querySelectorAll('.progress-bar[data-width]').forEach(el => {
-                const w = Number(el.getAttribute('data-width')) || 0;
-                el.style.width = `${Math.max(0, Math.min(100, w))}%`;
-            });
-            document.querySelectorAll('.circular-progress[data-progress]').forEach(el => {
-                const p = Number(el.getAttribute('data-progress')) || 0;
-                el.style.setProperty('--progress', `${Math.max(0, Math.min(100, p))}%`);
-            });
-
-            // Sound notification (optional - perlu audio file)
-            function playNotificationSound() {
-                // const audio = new Audio('/sounds/notification.mp3');
-                // audio.play().catch(e => console.log('Audio play failed:', e));
-                console.log('New queue notification');
-            }
-
-            // Konfirmasi sebelum logout
-            const logoutBtn = document.querySelector('.logout-btn');
-            if (logoutBtn) {
-                logoutBtn.addEventListener('click', function(e) {
-                    if (!confirm('Apakah Anda yakin ingin logout?')) {
-                        e.preventDefault();
-                        e.stopPropagation();
-                    }
-                });
-            }
-        });
-
-        // Toggle notification dropdown
-        function toggleNotifications() {
-            const dropdown = document.getElementById('notificationDropdown');
-            if (dropdown) dropdown.classList.toggle('show');
-        }
-
-        // Close dropdown when clicking outside
-        document.addEventListener('click', function(e) {
-            const notifBell = document.querySelector('.notification-bell');
-            const dropdown = document.getElementById('notificationDropdown');
-            if (notifBell && dropdown && !notifBell.contains(e.target)) {
-                dropdown.classList.remove('show');
-            }
-        });
-    </script>
-</body>
-
-</html>
+@endsection
